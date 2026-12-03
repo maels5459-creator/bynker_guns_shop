@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>БУНКЕР</title>
+<link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root { --bg:#0a0a0a; --panel:#151515; --panel-light:#222; --text:#fff; --text-muted:#888; --blue:#3b82f6; --border:#2a2a2a; --gold:#fbbf24; --green:#22c55e; --red:#ef4444; }
+  * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+  body { font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif; background:var(--bg); color:var(--text); padding-bottom:70px; overflow-x:hidden; }
+  .view { display:none; animation:fadeIn .2s ease; }
+  .view.active { display:block; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .top-bar { display:flex; justify-content:space-between; align-items:center; padding:16px; font-weight:800; font-size:13px; letter-spacing:1px; color:var(--text-muted); }
+  .close-btn { font-size:20px; cursor:pointer; }
+  .brand-container { display:flex; align-items:flex-start; gap:14px; padding:0 16px 12px; }
+  .avatar-wrapper { position:relative; width:64px; height:64px; flex-shrink:0; }
+  .avatar-wrapper img { width:100%; height:100%; border-radius:50%; object-fit:cover; border:2px solid #444; background:#222; box-shadow:0 4px 12px rgba(0,0,0,.5); }
+  .brand-desc { font-size:12px; font-weight:700; margin-top:8px; line-height:1.4; color:#fff; }
+  .desc-green { color:var(--green); }
+  .blue-check { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:50%; background:var(--blue); color:#fff; font-size:12px; font-weight:900; vertical-align:middle; margin-left:2px; }
+  .brand-info h1 { font-size:20px; font-weight:900; letter-spacing:1px; line-height:1; font-family:'Russo One',sans-serif; }
+
+  .reviews-marquee { display:flex; overflow:hidden; padding:10px 0; background:var(--panel); border-top:1px solid var(--border); border-bottom:1px solid var(--border); margin-bottom:16px; position:relative; cursor:pointer; }
+  .reviews-track { display:flex; gap:10px; animation:scroll 25s linear infinite; padding-left:10px; width:max-content; }
+  .review-bubble { background:var(--panel-light); border-radius:10px; padding:10px 14px; border:1px solid var(--border); width:220px; flex-shrink:0; }
+  .review-stars { color:var(--gold); font-size:11px; margin-bottom:4px; }
+  .review-text { font-size:11px; color:#ccc; line-height:1.3; }
+  .review-thumb { width:100%; height:90px; object-fit:cover; border-radius:8px; margin-top:6px; background:#111; }
+  .review-author { font-size:10px; font-weight:700; color:#fff; margin-top:6px; text-align:right; }
+  @keyframes scroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+
+  .action-buttons-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin:0 16px 16px; }
+  .action-btn { background:var(--blue); border:1px solid #2563eb; color:#fff; padding:12px 6px; border-radius:10px; text-align:center; font-size:11px; font-weight:700; cursor:pointer; text-decoration:none; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; transition:.2s; }
+  .action-btn span { font-size:20px; }
+  .action-btn .btn-text { font-size:10px; line-height:1.2; }
+
+  .category-scroll { display:flex; overflow-x:auto; gap:10px; padding:0 16px 16px; scroll-snap-type:x mandatory; scrollbar-width:none; }
+  .category-scroll::-webkit-scrollbar { display:none; }
+  .cat-card { min-width:140px; height:100px; border-radius:12px; position:relative; overflow:hidden; scroll-snap-align:start; cursor:pointer; border:1px solid var(--border); background:#111; }
+  .cat-card img { width:100%; height:100%; object-fit:cover; opacity:.6; transition:.3s; }
+  .cat-card:active img { transform:scale(1.1); opacity:.8; }
+  .cat-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.9) 0%,rgba(0,0,0,.1) 100%); padding:10px; display:flex; flex-direction:column; justify-content:flex-end; }
+  .cat-title { font-size:12px; font-weight:800; text-transform:uppercase; color:#fff; line-height:1.2; margin-bottom:2px; }
+  .cat-add-btn { min-width:100px; height:100px; border-radius:12px; border:2px dashed var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--blue); cursor:pointer; background:rgba(59,130,246,.05); font-size:12px; font-weight:800; gap:5px; }
+  .cat-add-btn span { font-size:24px; }
+
+  .category-group { margin-bottom:24px; }
+  .group-title { padding:0 16px 12px; font-size:16px; font-weight:800; color:var(--gold); text-transform:uppercase; border-bottom:1px solid var(--border); margin-bottom:12px; display:flex; justify-content:space-between; align-items:flex-end; }
+  .group-title span { font-size:11px; color:var(--text-muted); text-transform:none; font-weight:400; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 16px; }
+  .card { background:var(--panel); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; border:1px solid var(--border); cursor:pointer; transition:transform .2s; position:relative; }
+  .card:active { transform:scale(.98); }
+  .card-img { width:100%; aspect-ratio:16/11; background:#111; object-fit:cover; }
+  .card-body { padding:10px 12px; display:flex; flex-direction:column; flex-grow:1; }
+  .card-title { font-size:12px; font-weight:700; margin-bottom:6px; line-height:1.3; flex-grow:1; }
+  .card-price { font-size:14px; font-weight:800; color:var(--blue); margin-bottom:10px; }
+  .card-old-price { font-size:11px; text-decoration:line-through; color:var(--text-muted); margin-left:5px; font-weight:400; }
+  .btn-add { width:100%; background:transparent; border:1px solid var(--blue); color:var(--blue); border-radius:8px; padding:8px; font-size:11px; font-weight:800; cursor:pointer; }
+  .sale-badge { position:absolute; top:8px; right:8px; background:var(--red); color:#fff; font-size:10px; font-weight:900; padding:2px 6px; border-radius:4px; z-index:2; text-transform:uppercase; }
+
+  .pv-header { display:flex; justify-content:space-between; align-items:center; padding:16px; background:rgba(10,10,10,.9); position:sticky; top:0; z-index:10; }
+  .pv-back { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; display:flex; align-items:center; gap:8px; }
+  .pv-title-top { font-size:16px; font-weight:800; flex-grow:1; text-align:center; padding-right:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pv-media-container { width:100%; background:#000; border-bottom:1px solid var(--border); }
+  .pv-media-container video, .pv-media-container img { width:100%; display:block; object-fit:contain; max-height:500px; background:#000; }
+  .pv-content { padding:16px; padding-bottom:100px; }
+  .pv-model-name { font-size:24px; font-weight:900; margin-bottom:8px; line-height:1.1; }
+  .pv-price { font-size:20px; font-weight:800; color:var(--blue); margin-bottom:16px; display:inline-block; }
+  .pv-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
+  .pv-btn { background:var(--panel); border:1px solid var(--border); color:#fff; padding:12px; border-radius:10px; text-align:center; font-size:11px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .info-section { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
+  .info-title { font-size:14px; font-weight:800; margin-bottom:12px; color:var(--gold); display:flex; align-items:center; gap:8px; }
+  .info-list { list-style:none; font-size:13px; color:#ccc; line-height:1.6; }
+  .info-list li { margin-bottom:6px; padding-left:14px; position:relative; }
+  .info-list li::before { content:"•"; color:var(--blue); position:absolute; left:0; font-weight:bold; }
+  .pv-sticky-bottom { position:fixed; bottom:0; left:0; right:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(15,15,15,.95); border-top:1px solid var(--border); backdrop-filter:blur(10px); z-index:210; display:flex; justify-content:center; }
+  .btn-order-main { width:100%; max-width:500px; background:var(--blue); color:#fff; border:none; padding:16px; border-radius:12px; font-size:16px; font-weight:800; text-transform:uppercase; cursor:pointer; box-shadow:0 4px 15px rgba(59,130,246,.3); transition:.2s; }
+  .btn-order-main:active { transform:scale(.98); }
+
+  .cart-item { display:flex; gap:12px; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:12px; margin-bottom:10px; align-items:center; }
+  .cart-checkbox { width:20px; height:20px; accent-color:var(--blue); cursor:pointer; }
+  .cart-img { width:60px; height:60px; border-radius:8px; object-fit:cover; background:#111; }
+  .cart-info { flex-grow:1; }
+  .cart-name { font-size:13px; font-weight:700; margin-bottom:4px; }
+  .cart-price { font-size:14px; color:var(--blue); font-weight:800; }
+
+  .reviews-list { padding:16px; padding-bottom:80px; }
+  .review-card-page { background:var(--panel); border-radius:12px; padding:16px; margin-bottom:12px; border:1px solid var(--border); }
+  .review-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:6px; }
+  .review-head .nm { font-size:11px; font-weight:800; color:#fff; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .review-date-top { font-size:10px; font-weight:700; color:var(--text-muted); margin-bottom:6px; letter-spacing:.3px; }
+  .review-text-page { font-size:13px; color:#bbb; line-height:1.5; margin-bottom:8px; }
+  .review-media { width:100%; border-radius:8px; margin-top:8px; max-height:250px; object-fit:cover; background:#111; }
+
+  .footer-info { margin:24px 16px 20px; padding:16px; background:var(--panel); border:1px solid var(--border); border-radius:14px; font-size:12px; color:#c4cbd8; line-height:1.6; }
+  .footer-info div { margin-bottom:6px; }
+  .footer-title { font-weight:800; color:var(--gold); margin-bottom:10px; font-size:14px; }
+  .admin-login-btn { display:block; width:calc(100% - 32px); margin:0 16px 20px; background:transparent; border:1px dashed #444; color:#666; padding:12px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; transition:.2s; }
+  .admin-login-btn:hover { background:#151515; color:#fff; border-color:var(--gold); }
+
+  .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:60px; background:#111; border-top:1px solid var(--border); display:flex; justify-content:space-around; align-items:center; padding-bottom:env(safe-area-inset-bottom); z-index:90; }
+  .nav-item { display:flex; flex-direction:column; align-items:center; color:var(--text-muted); font-size:10px; gap:4px; cursor:pointer; width:25%; font-weight:600; text-decoration:none; }
+  .nav-item.active { color:var(--blue); }
+  .nav-icon { font-size:20px; }
+
+  .modal-overlay { position:fixed; top:0; left:0; right:0; bottom:0; background:rgba(0,0,0,.85); backdrop-filter:blur(4px); z-index:300; display:none; align-items:flex-end; justify-content:center; }
+  .modal-overlay.active { display:flex; }
+  .modal-content { background:#141414; width:100%; max-width:520px; max-height:92vh; border-radius:20px 20px 0 0; padding:20px; overflow-y:auto; transform:translateY(100%); transition:transform .3s ease; }
+  .modal-overlay.active .modal-content { transform:translateY(0); }
+  .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:16px; }
+  .modal-title { font-size:15px; font-weight:800; text-transform:uppercase; color:var(--blue); }
+  .modal-close { background:none; border:none; color:#888; font-size:24px; cursor:pointer; }
+  .cond-box { background:#1e1e1e; border-radius:12px; padding:14px; margin-bottom:12px; border:1px solid #2a2a2a; }
+  .cond-title { font-size:13px; font-weight:800; margin-bottom:8px; }
+  .cond-text { font-size:12px; color:#ccc; line-height:1.6; }
+  .cond-text a { color:var(--blue); text-decoration:none; }
+
+  .admin-tabs { display:flex; background:var(--panel); border-radius:10px; margin-bottom:16px; overflow:hidden; border:1px solid var(--border); }
+  .admin-tab { flex:1; text-align:center; padding:12px 0; font-size:12px; font-weight:700; color:var(--text-muted); cursor:pointer; }
+  .admin-tab.active { background:var(--blue); color:#fff; }
+  .admin-input { width:100%; background:#222; border:1px solid #444; color:#fff; padding:12px; border-radius:8px; margin-bottom:12px; font-size:14px; outline:none; font-family:inherit; }
+  .admin-input:focus { border-color:var(--gold); }
+  .admin-btn { width:100%; background:var(--gold); color:#000; font-weight:800; border:none; padding:14px; border-radius:8px; font-size:14px; cursor:pointer; text-transform:uppercase; margin-bottom:10px; display:flex; justify-content:center; align-items:center; gap:8px; }
+  .admin-btn:active { opacity:.8; }
+  .admin-btn:disabled { opacity:.5; cursor:not-allowed; }
+  .admin-btn.danger { background:var(--red); color:#fff; }
+  .admin-btn.bulk-btn { background:#3b82f6; color:#fff; margin-bottom:10px; }
+  .admin-btn.bulk-add-btn { background:#8b5cf6; color:#fff; margin-bottom:10px; }
+  
+  .admin-list-item { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
+  .admin-list-left { display:flex; align-items:center; gap:10px; flex-grow:1; overflow:hidden; }
+  .admin-checkbox { width:22px; height:22px; accent-color:var(--blue); cursor:pointer; flex-shrink:0; }
+  .admin-list-title { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .admin-list-actions { display:flex; gap:8px; flex-shrink:0; }
+  .admin-action-btn { background:#333; border:none; color:#fff; padding:6px 10px; border-radius:6px; font-size:11px; cursor:pointer; }
+  .admin-action-btn.edit { background:var(--blue); }
+  .admin-action-btn.delete { background:var(--red); }
+  
+  .admin-toggle-label { display:flex; align-items:center; gap:8px; font-size:13px; color:#ccc; margin-bottom:12px; cursor:pointer; }
+  .admin-toggle-label input { width:18px; height:18px; accent-color:var(--gold); cursor:pointer; }
+  .forgot-pin-link { display:block; text-align:center; color:var(--text-muted); font-size:12px; margin-top:10px; cursor:pointer; text-decoration:underline; }
+  .file-input-label { display:block; background:#2a2a2a; padding:10px; text-align:center; border-radius:8px; border:1px dashed #555; font-size:12px; color:#aaa; cursor:pointer; margin-bottom:10px; }
+  
+  .bulk-price-row { display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:10px; border-radius:8px; margin-bottom:8px; border:1px solid var(--border); }
+  .bulk-price-row span { font-size:13px; font-weight:700; max-width:60%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .bulk-price-input { width:100px; background:#222; border:1px solid #444; color:#fff; padding:8px; border-radius:6px; font-size:14px; text-align:right; font-weight:bold; }
+
+  .bulk-review-block { background:#1e1e1e; border:1px solid var(--border); padding:14px; border-radius:12px; margin-bottom:16px; position:relative; }
+  .bulk-remove-btn { position:absolute; top:10px; right:10px; background:var(--red); border:none; color:#fff; border-radius:5px; padding:4px 8px; font-size:11px; cursor:pointer; }
+</style>
+</head>
+<body>
+
+  <!-- ГЛАВНЫЙ ЭКРАН -->
+  <div class="view active" id="view-main">
+    <div class="top-bar"><span>МАГАЗИН</span><div class="close-btn" onclick="if(window.Telegram?.WebApp) Telegram.WebApp.close()">✕</div></div>
+
+    <div class="brand-container">
+      <div class="avatar-wrapper"><img src="avatar.jpg" alt="БУНКЕР" onerror="this.src='https://loremflickr.com/200/200/bunker?lock=99'"></div>
+      <div class="brand-info">
+        <h1>БУНКЕР <span class="blue-check">✓</span></h1>
+        <div class="brand-desc">
+          <span class="desc-green">Крупнейший магазин<br>средств самообороны в РФ 🥇</span><br><br>
+          📣 Только у нас ✅<br>Самый огромный<br>выбор современных моделей<br>пневматических, сигнальных,<br>охолощенных изделий,<br>снаряжения и комплектующих к ним 👍
+        </div>
+      </div>
+    </div>
+
+    <div class="reviews-marquee" onclick="switchView('view-reviews')">
+      <div class="reviews-track" id="marquee-track"></div>
+    </div>
+
+    <div class="action-buttons-grid">
+      <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="action-btn"><span>⭐</span><div class="btn-text">Отзывы</div></a>
+      <a href="https://t.me/Bunker24_7" target="_blank" class="action-btn"><span>💬</span><div class="btn-text">Контакты</div></a>
+      <div class="action-btn" onclick="openModal('modal-conditions')"><span>🚚</span><div class="btn-text">Доставка по РФ,<br>самовывоз из магазина</div></div>
+    </div>
+
+    <div style="padding:0 16px 12px; font-size:15px; font-weight:800;">Категории</div>
+    <div class="category-scroll" id="category-container"></div>
+
+    <div style="padding:0 16px 12px; font-size:15px; font-weight:800;">Каталог товаров</div>
+    <div id="catalog-container"></div>
+
+    <div class="footer-info">
+      <div class="footer-title">Адрес розничного магазина:</div>
+      <div>📍 ул. Суворова, 3, г. Ростов-на-Дону</div>
+      <div>📌 Ежедневно с 09:00 до 20:00</div>
+      <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
+        <div class="footer-title">Гарантии магазина:</div>
+        <div>🛡 ОГРН 1207700445655</div>
+      </div>
+    </div>
+
+    <button class="admin-login-btn" id="admin-login-btn" onclick="openAdminLogin()">🔐 Войти как администратор</button>
+  </div>
+
+  <!-- КАРТОЧКА ТОВАРА -->
+  <div class="view" id="view-product">
+    <div class="pv-header">
+      <button class="pv-back" onclick="switchView('view-main')">← Назад</button>
+      <div class="pv-title-top" id="pv-header-title"></div>
+    </div>
+    <div class="pv-media-container" id="pv-media-container"></div>
+    <div class="pv-content">
+      <div class="pv-model-name" id="pv-name"></div>
+      <div class="pv-price" id="pv-price"></div>
+      <div class="pv-actions">
+        <div class="pv-btn" onclick="openModal('modal-conditions')">🚚 Доставка по РФ</div>
+        <div class="pv-btn" onclick="switchView('view-reviews')">⭐ Отзывы</div>
+      </div>
+      <div class="info-section">
+        <div class="info-title">⚙️ Характеристики</div>
+        <ul class="info-list" id="pv-specs"></ul>
+      </div>
+      <div class="info-section">
+        <div class="info-title">📦 Комплектация</div>
+        <div id="pv-package" style="font-size:13px; color:#ccc; line-height:1.5;"></div>
+      </div>
+    </div>
+    <div class="pv-sticky-bottom">
+      <button class="btn-order-main" id="add-cart-btn" onclick="addToCartFromProduct()">ДОБАВИТЬ В КОРЗИНУ</button>
+    </div>
+  </div>
+
+  <!-- КОРЗИНА -->
+  <div class="view" id="view-cart">
+    <div class="pv-header">
+      <button class="pv-back" onclick="switchView('view-main')">← Назад</button>
+      <div class="pv-title-top">Корзина</div>
+    </div>
+    <div class="pv-content" id="cart-items-container" style="padding-bottom:120px;"></div>
+    <div class="pv-sticky-bottom">
+      <button class="btn-order-main" onclick="checkoutCart()">ЗАКАЗАТЬ</button>
+    </div>
+  </div>
+
+  <!-- ОТЗЫВЫ -->
+  <div class="view" id="view-reviews">
+    <div class="pv-header">
+      <button class="pv-back" onclick="switchView('view-main')">← Назад</button>
+      <div class="pv-title-top">Все отзывы</div>
+    </div>
+    <div class="reviews-list" id="reviews-list-page"></div>
+  </div>
+
+  <!-- АДМИНКА -->
+  <div class="view" id="view-admin">
+    <div class="pv-header">
+      <button class="pv-back" onclick="switchView('view-main')">← В магазин</button>
+      <div class="pv-title-top">Админ-панель</div>
+    </div>
+    <div class="pv-content">
+      <div class="admin-tabs">
+        <div class="admin-tab active" id="tab-btn-products" onclick="switchAdminTab('products')">📦 Товары</div>
+        <div class="admin-tab" id="tab-btn-categories" onclick="switchAdminTab('categories')">📁 Категории</div>
+        <div class="admin-tab" id="tab-btn-reviews" onclick="switchAdminTab('reviews')">⭐ Отзывы</div>
+      </div>
+
+      <div id="admin-tab-products" class="admin-tab-content">
+        <button class="admin-btn" onclick="openEditProduct(null)">➕ Добавить новый товар</button>
+        <button class="admin-btn bulk-btn" onclick="openBulkPriceEditor()">💰 Быстро изменить цены</button>
+        
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <label class="admin-toggle-label" style="margin:0;">
+            <input type="checkbox" id="select-all-products" onchange="toggleAllProducts(this.checked)"> Выбрать все
+          </label>
+          <button class="admin-action-btn delete" onclick="deleteSelectedProducts()" id="btn-bulk-delete-products" style="display:none;">Удалить выбранные</button>
+        </div>
+
+        <input type="text" id="admin-product-search" class="admin-input" placeholder="🔍 Поиск товара..." oninput="renderAdminProductsList()">
+        <div id="admin-product-list"></div>
+      </div>
+
+      <div id="admin-tab-categories" class="admin-tab-content" style="display:none;">
+        <button class="admin-btn" onclick="openEditCategory(null)">➕ Создать категорию</button>
+        <div id="admin-category-list"></div>
+      </div>
+
+      <div id="admin-tab-reviews" class="admin-tab-content" style="display:none;">
+        <button class="admin-btn" onclick="openAddReview(null)">➕ Добавить один отзыв</button>
+        <button class="admin-btn bulk-add-btn" onclick="openBulkReviews()">📦 Массовое добавление отзывов</button>
+        
+        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
+          <label class="admin-toggle-label" style="margin:0;">
+            <input type="checkbox" id="select-all-reviews" onchange="toggleAllReviews(this.checked)"> Выбрать все
+          </label>
+          <button class="admin-action-btn delete" onclick="deleteSelectedReviews()" id="btn-bulk-delete-reviews" style="display:none;">Удалить выбранные</button>
+        </div>
+
+        <div id="admin-review-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- МОДАЛКА ДОСТАВКИ -->
+  <div class="modal-overlay" id="modal-conditions" onclick="closeModal(event, 'modal-conditions')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header"><div class="modal-title">ДОСТАВКА И ОПЛАТА</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
+      <div style="margin-bottom:16px;">
+        <video id="main-video" playsinline controls preload="metadata" src="video.mp4" style="width:100%; border-radius:10px;"></video>
+      </div>
+      <div class="cond-box">
+        <div class="cond-title" style="color:var(--green);">✔️ Доставка по регионам</div>
+        <div class="cond-text">производится транспортной компанией <b>СДЭК ( Почта России )</b><br><em>(Потребуется город доставки, адрес пункта выдачи, фио и телефон).</em></div>
+      </div>
+      <div class="cond-box">
+        <div class="cond-title" style="color:var(--green);">Как сделать заказ❓</div>
+        <div class="cond-text">💫Выбираете товар и способ отправки.<br>💫Присылаете ссылку выбранного вами товара.<br>💫Выдаём реквизиты на оплату.<br>💫Оплачиваете товар.<br>💫После получения товара, будем признательны за Ваш положительный отзыв 👍<br><br>📌 Отправки за границы РФ нет❗️<br>📌 Пиротехника, макеты гранат пересылке СДЕКом не подлежат❗️<br>❗️ Отправка СДЕКом осуществляется только при 100 % оплате за товар и почтовые расходы, они включают в себя пересып товара и почтовую упаковку (коробка или пакет)❗️<br><br>🚛 Отправка заказанных товаров осуществляется каждый вторник и пятницу 📦</div>
+      </div>
+      <div class="cond-box">
+        <div class="cond-title" style="color:var(--green);">Самовывоз:</div>
+        <div class="cond-text">Адрес розничного магазина : ул. Суворова, 3<br>город Ростов на Дону.<br>📌 Ежедневно с 09 : 00 до 20 : 00❗️</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ВХОД В АДМИНКУ -->
+  <div class="modal-overlay" id="modal-admin-login" onclick="closeModal(event, 'modal-admin-login')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header"><div class="modal-title">🔐 ВХОД В АДМИНКУ</div><button class="modal-close" onclick="closeModalBtn('modal-admin-login')">✕</button></div>
+      <div id="login-pin-step">
+        <input type="password" id="admin-pin" class="admin-input" placeholder="Введите PIN-код" maxlength="4" inputmode="numeric">
+        <button class="admin-btn" onclick="checkPin()">Войти по PIN</button>
+        <span class="forgot-pin-link" onclick="showForgotPin()">Забыли пин-код?</span>
+      </div>
+      <div id="login-pass-step" style="display:none;">
+        <input type="password" id="admin-pass" class="admin-input" placeholder="Введите пароль">
+        <button class="admin-btn" onclick="checkPassword()">Войти по паролю</button>
+        <span class="forgot-pin-link" onclick="showPinStep()">Вернуться к PIN</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- РЕДАКТИРОВАНИЕ ТОВАРА -->
+  <div class="modal-overlay" id="modal-edit-product" onclick="closeModal(event, 'modal-edit-product')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title" id="edit-modal-title">Товар</div>
+        <button class="modal-close" onclick="closeModalBtn('modal-edit-product')">✕</button>
+      </div>
+      <input type="text" id="edit-name" class="admin-input" placeholder="Название товара">
+      <select id="edit-category" class="admin-input"></select>
+
+      <label class="file-input-label">🎥 Загрузить видео товара (будет первым)</label>
+      <input type="file" id="edit-product-video-file" class="admin-input" accept="video/*" style="padding:8px;">
+      <div style="font-size:11px; color:#888; margin-bottom:10px;">Или вставь ссылку на видео:</div>
+      <input type="text" id="edit-video-url" class="admin-input" placeholder="https://...mp4">
+
+      <label class="file-input-label">📸 Загрузить фото товара</label>
+      <input type="file" id="edit-product-image-file" class="admin-input" accept="image/*" style="padding:8px;">
+      <div style="font-size:11px; color:#888; margin-bottom:10px;">Или вставь ссылку на фото:</div>
+      <input type="text" id="edit-image" class="admin-input" placeholder="https://...">
+
+      <textarea id="edit-desc" class="admin-input" rows="2" placeholder="Краткое описание"></textarea>
+      <textarea id="edit-package" class="admin-input" rows="2" placeholder="Комплектация"></textarea>
+      <textarea id="edit-specs" class="admin-input" rows="3" placeholder="Характеристики (каждая с новой строки)"></textarea>
+
+      <div style="background:#222; padding:12px; border-radius:8px; margin-bottom:12px;">
+        <label class="admin-toggle-label"><input type="checkbox" id="edit-is-sale" onchange="toggleSaleInputs()"> Включить режим АКЦИИ</label>
+        <div id="sale-inputs" style="display:none;">
+          <input type="number" id="edit-old-price" class="admin-input" placeholder="Старая цена">
+          <input type="number" id="edit-new-price" class="admin-input" placeholder="Новая цена со скидкой">
+        </div>
+        <input type="number" id="edit-normal-price" class="admin-input" placeholder="Обычная цена" style="margin-bottom:0;">
+      </div>
+
+      <label class="admin-toggle-label" style="margin-top:10px;"><input type="checkbox" id="edit-hidden"> Скрыть товар из каталога</label>
+
+      <button class="admin-btn" id="btn-save-product" onclick="saveProduct()">💾 СОХРАНИТЬ</button>
+      <button class="admin-btn danger" id="edit-delete-btn" style="display:none;" onclick="deleteCurrentProduct()">🗑 УДАЛИТЬ ТОВАР</button>
+    </div>
+  </div>
+
+  <!-- МАССОВОЕ ИЗМЕНЕНИЕ ЦЕН -->
+  <div class="modal-overlay" id="modal-bulk-price" onclick="closeModal(event, 'modal-bulk-price')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">💰 Быстрое изменение цен</div>
+        <button class="modal-close" onclick="closeModalBtn('modal-bulk-price')">✕</button>
+      </div>
+      <div id="bulk-price-list" style="max-height:60vh; overflow-y:auto; margin-bottom:16px;"></div>
+      <button class="admin-btn" id="btn-save-bulk-price" onclick="saveBulkPrices()">💾 СОХРАНИТЬ ВСЕ ЦЕНЫ</button>
+    </div>
+  </div>
+
+  <!-- РЕДАКТИРОВАНИЕ КАТЕГОРИИ -->
+  <div class="modal-overlay" id="modal-edit-category" onclick="closeModal(event, 'modal-edit-category')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title" id="edit-cat-modal-title">Категория</div>
+        <button class="modal-close" onclick="closeModalBtn('modal-edit-category')">✕</button>
+      </div>
+      <input type="text" id="edit-cat-name" class="admin-input" placeholder="Название категории">
+
+      <label class="file-input-label">📸 Загрузить фото категории</label>
+      <input type="file" id="edit-cat-image-file" class="admin-input" accept="image/*" style="padding:8px;">
+      <div style="font-size:11px; color:#888; margin-bottom:10px;">Или вставь ссылку ниже:</div>
+      <input type="text" id="edit-cat-image" class="admin-input" placeholder="https://...">
+
+      <button class="admin-btn" id="btn-save-category" onclick="saveCategory()">💾 СОХРАНИТЬ</button>
+    </div>
+  </div>
+
+  <!-- ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ОТЗЫВА -->
+  <div class="modal-overlay" id="modal-add-review" onclick="closeModal(event, 'modal-add-review')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title" id="review-modal-title">Новый отзыв</div>
+        <button class="modal-close" onclick="closeModalBtn('modal-add-review')">✕</button>
+      </div>
+      <input type="text" id="add-review-name" class="admin-input" placeholder="Имя клиента">
+      <input type="number" id="add-review-stars" class="admin-input" placeholder="Оценка (1-5)" value="5" min="1" max="5">
+      <label style="font-size:12px; color:#aaa; margin-bottom:4px; display:block;">Дата отзыва:</label>
+      <input type="date" id="add-review-date" class="admin-input">
+      <textarea id="add-review-text" class="admin-input" rows="3" placeholder="Текст отзыва"></textarea>
+
+      <label class="file-input-label">📸 Прикрепить фото (можно несколько)</label>
+      <input type="file" id="add-review-photo" class="admin-input" accept="image/*" multiple style="padding:8px;">
+
+      <label class="file-input-label">🎥 Прикрепить видео (можно несколько)</label>
+      <input type="file" id="add-review-video" class="admin-input" accept="video/*" multiple style="padding:8px;">
+
+      <button class="admin-btn" id="btn-save-review" onclick="saveReview()">💾 СОХРАНИТЬ</button>
+    </div>
+  </div>
+
+  <!-- МАССОВОЕ ДОБАВЛЕНИЕ ОТЗЫВОВ -->
+  <div class="modal-overlay" id="modal-bulk-review" onclick="closeModal(event, 'modal-bulk-review')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">📦 Массовое добавление</div>
+        <button class="modal-close" onclick="closeModalBtn('modal-bulk-review')">✕</button>
+      </div>
+      
+      <div id="bulk-review-container" style="max-height: 60vh; overflow-y: auto; padding-right: 5px; margin-bottom: 16px;"></div>
+
+      <button class="admin-btn bulk-btn" onclick="addBulkReviewRow()" style="background:#555; margin-bottom: 16px;">➕ Добавить еще один отзыв</button>
+      <button class="admin-btn" id="btn-save-bulk-review" onclick="saveBulkReviewsToDB()">💾 СОХРАНИТЬ ВСЕ ОТЗЫВЫ</button>
+    </div>
+  </div>
+
+  <!-- НИЖНЕЕ МЕНЮ -->
+  <div class="bottom-nav">
+    <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;"><span class="nav-icon">📦</span><span>Каталог</span></a>
+    <a href="#" class="nav-item" onclick="switchView('view-cart'); return false;"><span class="nav-icon">🛒</span><span>Корзина</span></a>
+    <a href="#" class="nav-item" onclick="switchView('view-reviews'); return false;"><span class="nav-icon">⭐</span><span>Отзывы</span></a>
+    <a href="https://t.me/Bunker24_7" target="_blank" class="nav-item"><span class="nav-icon">💬</span><span>Связь</span></a>
+  </div>
+
+  <!-- ЛОГИКА -->
+  <script>
+    window.AppState = {
+      products: [], categories: [], reviews: [], cart: [], isAdmin: false,
+      currentProductId: null, currentEditingProductId: null, currentEditingCategoryId: null, currentEditingReviewId: null,
+      selectedProducts: [], selectedReviews: [],
+      lastScrollPosition: 0, productJustAdded: false
+    };
+    const State = window.AppState;
+
+    const PLACEHOLDER_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect fill='%23151515' width='400' height='300'/><text x='50%' y='50%' fill='%23fbbf24' font-family='sans-serif' font-size='24' font-weight='bold' letter-spacing='4' text-anchor='middle' dy='.3em'>БУНКЕР</text></svg>";
+
+    function formatPrice(num) { return !num ? "0 ₽" : parseInt(num).toLocaleString('ru-RU') + ' ₽'; }
+    function openModal(id) {
+      document.getElementById(id).classList.add('active');
+      if (id === 'modal-conditions') {
+        const v = document.getElementById('main-video');
+        if (v) { v.currentTime = 0; v.muted = false; v.volume = 1; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); }); }
+      }
+    }
+    function closeModalBtn(id) {
+      document.getElementById(id).classList.remove('active');
+      if (id === 'modal-conditions') { const v = document.getElementById('main-video'); if (v) { v.pause(); v.currentTime = 0; } }
+    }
+    function closeModal(e, id) { if (e.target.id === id) closeModalBtn(id); }
+
+    function switchView(viewId) {
+      document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+      document.getElementById(viewId).classList.add('active');
+      if (viewId === 'view-main' && State.lastScrollPosition > 0) { setTimeout(() => window.scrollTo(0, State.lastScrollPosition), 0); } else { window.scrollTo(0, 0); }
+      document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+      if (viewId === 'view-main') document.querySelectorAll('.nav-item')[0].classList.add('active');
+      if (viewId === 'view-cart') { document.querySelectorAll('.nav-item')[1].classList.add('active'); renderCart(); }
+      if (viewId === 'view-reviews') document.querySelectorAll('.nav-item')[2].classList.add('active');
+      if (viewId === 'view-admin') { renderAdminProductsList(); renderAdminCategoryList(); renderAdminReviewList(); }
+    }
+
+    window.renderMainScreen = function() {
+      const catContainer = document.getElementById('category-container');
+      let catHTML = State.categories.map(c => `<div class="cat-card" onclick="filterByCategory('${c.name}')"><img src="${c.image || PLACEHOLDER_IMG}" onerror="this.src='${PLACEHOLDER_IMG}'"><div class="cat-overlay"><div class="cat-title">${c.name}</div></div></div>`).join('');
+      if (State.isAdmin) { catHTML += `<div class="cat-add-btn" onclick="openEditCategory(null)"><span>+</span>Добавить</div>`; }
+      catContainer.innerHTML = catHTML;
+      renderGroupedCatalog();
+    };
+
+    function renderGroupedCatalog() {
+      const container = document.getElementById('catalog-container');
+      const visibleProducts = State.products.filter(p => !p.hidden);
+      if (visibleProducts.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Товаров пока нет</div>'; return; }
+      const groups = {};
+      visibleProducts.forEach(p => { if (!groups[p.category]) groups[p.category] = []; groups[p.category].push(p); });
+      container.innerHTML = Object.entries(groups).map(([category, items]) => `<div class="category-group"><div class="group-title">${category} <span>${items.length} шт.</span></div><div class="grid">${items.map(p => renderProductCard(p)).join('')}</div></div>`).join('');
+    }
+
+    function renderProductCard(p) {
+      let priceHTML = `<div class="card-price">${formatPrice(p.normalPrice || 0)}</div>`;
+      let saleBadge = '';
+      if (p.isSale) { priceHTML = `<div class="card-price" style="color:var(--red);">${formatPrice(p.newPrice)} <span class="card-old-price">${formatPrice(p.oldPrice)}</span></div>`; saleBadge = `<div class="sale-badge">АКЦИЯ</div>`; }
+      return `<div class="card" onclick="openProduct('${p.id}')">${saleBadge}<img class="card-img" src="${p.image || PLACEHOLDER_IMG}" onerror="this.src='${PLACEHOLDER_IMG}'"><div class="card-body"><div class="card-title">${p.name}</div>${priceHTML}<button class="btn-add">Подробнее</button></div></div>`;
+    }
+
+    function filterByCategory(categoryName) {
+      const container = document.getElementById('catalog-container');
+      const filtered = State.products.filter(p => p.category === categoryName && !p.hidden);
+      container.innerHTML = `<div class="category-group"><div class="group-title">${categoryName} <span>${filtered.length} шт.</span></div><div class="grid">${filtered.map(p => renderProductCard(p)).join('')}</div></div>`;
+      window.scrollTo({ top: document.getElementById('catalog-container').offsetTop - 20, behavior: 'smooth' });
+    }
+
+    function openProduct(id) {
+      State.lastScrollPosition = window.scrollY; State.productJustAdded = false;
+      const p = State.products.find(x => x.id === id); if (!p) return;
+      State.currentProductId = id;
+      
+      let mediaHTML = '';
+      if (p.video) mediaHTML += `<video src="${p.video}" controls playsinline style="width:100%; display:block; object-fit:contain; max-height:500px; background:#000;"></video>`;
+      if (p.image) mediaHTML += `<img src="${p.image}" style="width:100%; display:block; object-fit:contain; max-height:500px; background:#000;" onerror="this.src='${PLACEHOLDER_IMG}'">`;
+      if (!p.video && !p.image) mediaHTML = `<img src="${PLACEHOLDER_IMG}" style="width:100%; display:block; object-fit:contain; max-height:500px; background:#000;">`;
+      document.getElementById('pv-media-container').innerHTML = mediaHTML;
+
+      document.getElementById('pv-header-title').innerText = p.name;
+      document.getElementById('pv-name').innerText = p.name;
+      
+      let priceHTML = `<div class="pv-price">${formatPrice(p.normalPrice || 0)}</div>`;
+      if (p.isSale) { priceHTML = `<div class="pv-price" style="color:var(--red);">${formatPrice(p.newPrice)}<span style="text-decoration:line-through; font-size:16px; color:#888; margin-left:10px;">${formatPrice(p.oldPrice)}</span></div>`; }
+      document.getElementById('pv-price').innerHTML = priceHTML;
+      
+      const specsList = p.specs ? p.specs.split('\n').filter(s => s.trim() !== '') : [];
+      document.getElementById('pv-specs').innerHTML = specsList.map(s => `<li>${s}</li>`).join('');
+      document.getElementById('pv-package').innerText = p.package || 'Не указана';
+      
+      const btn = document.getElementById('add-cart-btn'); btn.innerText = "ДОБАВИТЬ В КОРЗИНУ"; btn.style.background = "var(--blue)";
+      switchView('view-product');
+    }
+
+    function addToCartFromProduct() {
+      const btn = document.getElementById('add-cart-btn');
+      if (State.productJustAdded) { switchView('view-cart'); return; }
+      const p = State.products.find(x => x.id === State.currentProductId);
+      if (!State.cart.find(item => item.product.id === p.id)) { State.cart.push({ product: p, selected: true }); }
+      State.productJustAdded = true; btn.innerText = "ДОБАВЛЕНО ✔"; btn.style.background = "var(--green)";
+    }
+
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      container.innerHTML = State.cart.length === 0 ? '<div style="padding:40px;text-align:center;color:#888;">Корзина пуста</div>' : '';
+      State.cart.forEach((item, i) => {
+        let priceStr = item.product.isSale ? formatPrice(item.product.newPrice) : formatPrice(item.product.normalPrice);
+        container.innerHTML += `<div class="cart-item"><input type="checkbox" class="cart-checkbox" ${item.selected ? 'checked' : ''} onchange="State.cart[${i}].selected = !State.cart[${i}].selected"><img class="cart-img" src="${item.product.image || PLACEHOLDER_IMG}" onerror="this.src='${PLACEHOLDER_IMG}'"><div class="cart-info"><div class="cart-name">${item.product.name}</div><div class="cart-price">${priceStr}</div></div></div>`;
+      });
+    }
+
+    function checkoutCart() {
+      const sel = State.cart.filter(i => i.selected);
+      if (sel.length === 0) return alert("Выберите товар!");
+      const msg = `Здравствуйте, интересует: ${sel.map(i => i.product.name).join(', ')}`;
+      window.open(`https://t.me/Bunker24_7?text=${encodeURIComponent(msg)}`, '_blank');
+    }
+
+    function reviewDate(rev) { return rev.date || (rev.timestamp ? new Date(rev.timestamp).toLocaleDateString('ru-RU') : ''); }
+    window.renderReviews = function() {
+      const marquee = document.getElementById('marquee-track'); const fullList = document.getElementById('reviews-list-page');
+      if (State.reviews.length === 0) { marquee.innerHTML = '<div class="review-bubble"><div class="review-text">Пока нет отзывов</div></div>'; fullList.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Пока нет отзывов</div>'; return; }
+      
+      let marqueeHTML = "";
+      State.reviews.forEach(rev => {
+        const mediaItems = rev.media ? rev.media.split(',').filter(u => u.trim()) : [];
+        const firstMedia = mediaItems.length > 0 ? mediaItems[0] : null;
+        const isVideo = firstMedia && /video|mp4/.test(firstMedia);
+        const thumb = (firstMedia && !isVideo) ? '<img class="review-thumb" src="' + firstMedia + '" onerror="this.style.display=\'none\'">' : '';
+        marqueeHTML += `<div class="review-bubble"><div class="review-head"><span class="nm">${rev.name}</span><span class="review-date-top">${reviewDate(rev)}</span></div><div class="review-stars">${'★'.repeat(rev.stars)}</div><div class="review-text">${rev.text || ''}</div>${thumb}</div>`;
+      });
+      marquee.innerHTML = marqueeHTML + marqueeHTML;
+      
+      let listHTML = "";
+      State.reviews.forEach(rev => {
+        const mediaItems = rev.media ? rev.media.split(',').filter(u => u.trim()) : [];
+        const mediaHTML = mediaItems.map(url => {
+          const isVideo = /video|mp4/.test(url);
+          return isVideo ? `<video src="${url}" controls class="review-media"></video>` : `<img src="${url}" class="review-media" onerror="this.src='${PLACEHOLDER_IMG}'">`;
+        }).join('');
+        
+        listHTML += `<div class="review-card-page"><div class="review-head" style="margin-bottom:8px;"><span class="review-user">${rev.name}</span><span class="review-date-top">${reviewDate(rev)}</span></div><div class="review-stars" style="margin-bottom:8px;">${'★'.repeat(rev.stars)}</div><div class="review-text-page">${rev.text || ''}</div>${mediaHTML}</div>`;
+      });
+      fullList.innerHTML = listHTML;
+    };
+
+    function openAdminLogin() { document.getElementById('login-pin-step').style.display = 'block'; document.getElementById('login-pass-step').style.display = 'none'; document.getElementById('admin-pin').value = ''; document.getElementById('admin-pass').value = ''; openModal('modal-admin-login'); }
+    function showForgotPin() { document.getElementById('login-pin-step').style.display = 'none'; document.getElementById('login-pass-step').style.display = 'block'; }
+    function showPinStep() { document.getElementById('login-pass-step').style.display = 'none'; document.getElementById('login-pin-step').style.display = 'block'; }
+    function checkPin() { if (document.getElementById('admin-pin').value === '0000') { closeModalBtn('modal-admin-login'); setAdminMode(true); } else { alert("Неверный PIN-код!"); } }
+    function checkPassword() { if (document.getElementById('admin-pass').value.toLowerCase() === 'бункер') { closeModalBtn('modal-admin-login'); setAdminMode(true); } else { alert("Неверный пароль!"); } }
+    function setAdminMode(isAdmin) {
+      State.isAdmin = isAdmin;
+      const b = document.getElementById('admin-login-btn');
+      if (isAdmin) { switchView('view-admin'); b.innerText = "⚙️ Вы в режиме Админа"; b.style.color = "var(--green)"; }
+      else { b.innerText = "🔐 Войти как администратор"; b.style.color = "#666"; }
+      renderMainScreen();
+    }
+    function switchAdminTab(tab) {
+      document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
+      document.querySelectorAll('.admin-tab').forEach(el => el.classList.remove('active'));
+      document.getElementById('admin-tab-' + tab).style.display = 'block';
+      document.getElementById('tab-btn-' + tab).classList.add('active');
+    }
+
+    // ТОВАРЫ
+    function toggleProductSelection(id) {
+      if (State.selectedProducts.includes(id)) State.selectedProducts = State.selectedProducts.filter(x => x !== id);
+      else State.selectedProducts.push(id);
+      updateProductBulkBtn();
+    }
+    function toggleAllProducts(checked) {
+      State.selectedProducts = checked ? State.products.map(p => p.id) : [];
+      renderAdminProductsList();
+    }
+    function updateProductBulkBtn() {
+      const btn = document.getElementById('btn-bulk-delete-products');
+      btn.style.display = State.selectedProducts.length > 0 ? 'block' : 'none';
+      btn.innerText = `Удалить выбранные (${State.selectedProducts.length})`;
+    }
+    function deleteSelectedProducts() {
+      if (!confirm(`Удалить ${State.selectedProducts.length} товаров?`)) return;
+      if (window.deleteMultipleProductsFromDB) window.deleteMultipleProductsFromDB(State.selectedProducts);
+    }
+
+    function renderAdminProductsList() {
+      const list = document.getElementById('admin-product-list'); const query = document.getElementById('admin-product-search').value.toLowerCase();
+      let filtered = State.products; if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
+      if (filtered.length === 0) { list.innerHTML = '<div style="color:#888; font-size:13px;">Ничего не найдено</div>'; return; }
+      
+      document.getElementById('select-all-products').checked = State.selectedProducts.length === State.products.length && State.products.length > 0;
+
+      list.innerHTML = filtered.map(p => { 
+        let status = p.hidden ? '(Скрыт)' : (p.isSale ? '(Акция)' : ''); 
+        const isChecked = State.selectedProducts.includes(p.id) ? 'checked' : '';
+        return `<div class="admin-list-item">
+          <div class="admin-list-left">
+            <input type="checkbox" class="admin-checkbox" ${isChecked} onchange="toggleProductSelection('${p.id}')">
+            <div style="overflow:hidden;">
+              <div class="admin-list-title">${p.name}</div>
+              <div style="font-size:11px; color:#888;">${p.category} ${status}</div>
+            </div>
+          </div>
+          <div class="admin-list-actions">
+            <button class="admin-action-btn edit" onclick="openEditProduct('${p.id}')">Ред.</button>
+          </div>
+        </div>`; 
+      }).join('');
+    }
+
+    function openEditProduct(id) {
+      State.currentEditingProductId = id; const isEdit = id !== null;
+      document.getElementById('edit-modal-title').innerText = isEdit ? "Редактировать товар" : "Новый товар"; document.getElementById('edit-delete-btn').style.display = isEdit ? 'block' : 'none';
+      const catSelect = document.getElementById('edit-category'); catSelect.innerHTML = State.categories.map(c => `<option value="${c.name}">${c.name}</option>`).join('');
+      document.getElementById('edit-product-image-file').value = '';
+      document.getElementById('edit-product-video-file').value = '';
+      
+      if (isEdit) {
+        const p = State.products.find(x => x.id === id);
+        document.getElementById('edit-name').value = p.name; catSelect.value = p.category; document.getElementById('edit-image').value = p.image || ''; document.getElementById('edit-video-url').value = p.video || ''; document.getElementById('edit-desc').value = p.desc || ''; document.getElementById('edit-package').value = p.package || ''; document.getElementById('edit-specs').value = p.specs || '';
+        document.getElementById('edit-is-sale').checked = p.isSale || false; document.getElementById('edit-old-price').value = p.oldPrice || ''; document.getElementById('edit-new-price').value = p.newPrice || ''; document.getElementById('edit-normal-price').value = p.normalPrice || ''; document.getElementById('edit-hidden').checked = p.hidden || false;
+      } else {
+        document.getElementById('edit-name').value = ''; document.getElementById('edit-image').value = ''; document.getElementById('edit-video-url').value = ''; document.getElementById('edit-desc').value = ''; document.getElementById('edit-package').value = ''; document.getElementById('edit-specs').value = '';
+        document.getElementById('edit-is-sale').checked = false; document.getElementById('edit-old-price').value = ''; document.getElementById('edit-new-price').value = ''; document.getElementById('edit-normal-price').value = ''; document.getElementById('edit-hidden').checked = false;
+      }
+      toggleSaleInputs(); openModal('modal-edit-product');
+    }
+
+    function toggleSaleInputs() { const isSale = document.getElementById('edit-is-sale').checked; document.getElementById('sale-inputs').style.display = isSale ? 'block' : 'none'; document.getElementById('edit-normal-price').style.display = isSale ? 'none' : 'block'; }
+    function saveProduct() { if (window.saveProductToDB) window.saveProductToDB(); }
+    function deleteProduct(id) { if (confirm("Точно удалить этот товар?")) { if (window.deleteProductFromDB) window.deleteProductFromDB(id); } }
+    function deleteCurrentProduct() { if (State.currentEditingProductId) { deleteProduct(State.currentEditingProductId); closeModalBtn('modal-edit-product'); } }
+
+    // БЫСТРОЕ ИЗМЕНЕНИЕ ЦЕН
+    function openBulkPriceEditor() {
+      const list = document.getElementById('bulk-price-list');
+      list.innerHTML = State.products.map(p => `
+        <div class="bulk-price-row">
+          <span>${p.name}</span>
+          <input type="number" class="bulk-price-input" data-id="${p.id}" value="${p.isSale ? p.newPrice : p.normalPrice}">
+        </div>
+      `).join('');
+      openModal('modal-bulk-price');
+    }
+    function saveBulkPrices() { if (window.saveBulkPricesToDB) window.saveBulkPricesToDB(); }
+
+    // КАТЕГОРИИ
+    function renderAdminCategoryList() {
+      const list = document.getElementById('admin-category-list');
+      list.innerHTML = State.categories.map(c => `<div class="admin-list-item"><div class="admin-list-left"><img src="${c.image || PLACEHOLDER_IMG}" style="width:40px; height:40px; border-radius:6px; object-fit:cover;"><div class="admin-list-title">${c.name}</div></div><div class="admin-list-actions"><button class="admin-action-btn edit" onclick="openEditCategory('${c.id}')">Ред.</button><button class="admin-action-btn delete" onclick="deleteCategory('${c.id}')">Удал.</button></div></div>`).join('');
+    }
+
+    function openEditCategory(id) {
+      State.currentEditingCategoryId = id; const isEdit = id !== null; document.getElementById('edit-cat-modal-title').innerText = isEdit ? "Редактировать категорию" : "Новая категория";
+      document.getElementById('edit-cat-image-file').value = '';
+      if (isEdit) { const c = State.categories.find(x => x.id === id); document.getElementById('edit-cat-name').value = c.name; document.getElementById('edit-cat-image').value = c.image || ''; } else { document.getElementById('edit-cat-name').value = ''; document.getElementById('edit-cat-image').value = ''; }
+      openModal('modal-edit-category');
+    }
+
+    function saveCategory() { if (window.saveCategoryToDB) window.saveCategoryToDB(); }
+    function deleteCategory(id) { if (confirm("Удалить категорию?")) { if (window.deleteCategoryFromDB) window.deleteCategoryFromDB(id); } }
+
+    // ОТЗЫВЫ
+    function toggleReviewSelection(id) {
+      if (State.selectedReviews.includes(id)) State.selectedReviews = State.selectedReviews.filter(x => x !== id);
+      else State.selectedReviews.push(id);
+      updateReviewBulkBtn();
+    }
+    function toggleAllReviews(checked) {
+      State.selectedReviews = checked ? State.reviews.map(r => r.id) : [];
+      renderAdminReviewList();
+    }
+    function updateReviewBulkBtn() {
+      const btn = document.getElementById('btn-bulk-delete-reviews');
+      btn.style.display = State.selectedReviews.length > 0 ? 'block' : 'none';
+      btn.innerText = `Удалить выбранные (${State.selectedReviews.length})`;
+    }
+    function deleteSelectedReviews() {
+      if (!confirm(`Удалить ${State.selectedReviews.length} отзывов?`)) return;
+      if (window.deleteMultipleReviewsFromDB) window.deleteMultipleReviewsFromDB(State.selectedReviews);
+    }
+
+    function renderAdminReviewList() {
+      const list = document.getElementById('admin-review-list');
+      if (State.reviews.length === 0) { list.innerHTML = '<div style="color:#888; font-size:13px;">Отзывов пока нет</div>'; return; }
+      
+      document.getElementById('select-all-reviews').checked = State.selectedReviews.length === State.reviews.length && State.reviews.length > 0;
+
+      list.innerHTML = State.reviews.map(r => {
+        const isChecked = State.selectedReviews.includes(r.id) ? 'checked' : '';
+        return `<div class="admin-list-item">
+          <div class="admin-list-left">
+            <input type="checkbox" class="admin-checkbox" ${isChecked} onchange="toggleReviewSelection('${r.id}')">
+            <div style="overflow:hidden;">
+              <div class="admin-list-title">${r.name} (${r.stars}★)</div>
+              <div style="font-size:11px; color:#888; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${reviewDate(r)} - ${r.text || '(Без текста)'}</div>
+            </div>
+          </div>
+          <div class="admin-list-actions">
+            <button class="admin-action-btn edit" onclick="openAddReview('${r.id}')">Ред.</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
+
+    function openAddReview(editId = null) {
+      State.currentEditingReviewId = editId;
+      const isEdit = editId !== null;
+      
+      document.getElementById('review-modal-title').innerText = isEdit ? "Редактировать отзыв" : "Новый отзыв";
+      document.getElementById('add-review-photo').value = ''; 
+      document.getElementById('add-review-video').value = '';
+      
+      const today = new Date().toISOString().split('T')[0];
+
+      if (isEdit) {
+        const r = State.reviews.find(x => x.id === editId);
+        document.getElementById('add-review-name').value = r.name;
+        document.getElementById('add-review-stars').value = r.stars;
+        document.getElementById('add-review-text').value = r.text || '';
+        
+        if (r.date) {
+          const parts = r.date.split('.');
+          if (parts.length === 3) document.getElementById('add-review-date').value = `${parts[2]}-${parts[1]}-${parts[0]}`;
+          else document.getElementById('add-review-date').value = today;
+        } else {
+          document.getElementById('add-review-date').value = today;
+        }
+      } else {
+        document.getElementById('add-review-name').value = ''; 
+        document.getElementById('add-review-text').value = ''; 
+        document.getElementById('add-review-stars').value = '5';
+        document.getElementById('add-review-date').value = today;
+      }
+      openModal('modal-add-review');
+    }
+
+    function saveReview() { if (window.saveReviewToDB) window.saveReviewToDB(); }
+
+    // МАССОВОЕ ДОБАВЛЕНИЕ ОТЗЫВОВ
+    function openBulkReviews() {
+      document.getElementById('bulk-review-container').innerHTML = '';
+      addBulkReviewRow(); 
+      openModal('modal-bulk-review');
+    }
+
+    function addBulkReviewRow() {
+      const container = document.getElementById('bulk-review-container');
+      const today = new Date().toISOString().split('T')[0];
+      
+      const row = document.createElement('div');
+      row.className = 'bulk-review-block';
+      row.innerHTML = `
+        <button class="bulk-remove-btn" onclick="this.parentElement.remove()">Удалить</button>
+        <label style="font-size:11px; color:#aaa;">Имя клиента</label>
+        <input type="text" class="bulk-name admin-input" placeholder="Например: Дмитрий К.">
+        
+        <label style="font-size:11px; color:#aaa;">Дата</label>
+        <input type="date" class="bulk-date admin-input" value="${today}">
+        
+        <label style="font-size:11px; color:#aaa;">Оценка (1-5)</label>
+        <input type="number" class="bulk-stars admin-input" value="5" min="1" max="5">
+        
+        <label style="font-size:11px; color:#aaa;">Текст отзыва (необязательно)</label>
+        <textarea class="bulk-text admin-input" rows="2" placeholder="Текст..."></textarea>
+        
+        <label class="file-input-label" style="padding:6px; font-size:11px; margin-bottom:6px;">📸 Фото/Видео (можно несколько)</label>
+        <input type="file" class="bulk-file admin-input" accept="image/*,video/*" multiple style="padding:6px;">
+      `;
+      container.appendChild(row);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    window.onload = () => { if (window.Telegram?.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } };
+  </script>
+
+  <!-- FIREBASE & CLOUDINARY -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { initializeFirestore, collection, getDocs, addDoc as _addDoc, updateDoc as _updateDoc, deleteDoc as _deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAvBQLQKbfj2xXou5AQnQlDBLu9kIjVe1s",
+      authDomain: "shop-bynker.firebaseapp.com",
+      projectId: "shop-bynker",
+      storageBucket: "shop-bynker.firebasestorage.app",
+      messagingSenderId: "753982950561",
+      appId: "1:753982950561:web:c898d54b8c8ec22c67f4e0"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = initializeFirestore(app, { experimentalForceLongPolling: true, useFetchStreams: false });
+
+    const friendly = e => e.code === 'permission-denied' ? 'Нет прав записи. Проверь Firebase Rules.' : (e.message || String(e));
+    const withTimeout = p => Promise.race([
+      p.catch(e => { throw new Error(friendly(e)); }),
+      new Promise((_, rej) => setTimeout(() => rej(new Error('Firebase не отвечает 15 сек.')), 15000))
+    ]);
+    
+    const addDoc = (...a) => withTimeout(_addDoc(...a));
+    const updateDoc = (...a) => withTimeout(_updateDoc(...a));
+    const deleteDoc = (...a) => withTimeout(_deleteDoc(...a));
+
+    const CLOUDINARY_CLOUD_NAME = "zelenmkv";
+    const CLOUDINARY_UPLOAD_PRESET = "bunker_preset";
+
+    async function uploadFileToCloudinary(file) {
+      const isVideo = file.type.startsWith('video');
+      const resourceType = isVideo ? 'video' : 'image';
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("upload_preset", CLOUDINARY_UPLOAD_PRESET);
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), isVideo ? 90000 : 20000);
+      try {
+        const response = await fetch(`https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/${resourceType}/upload`, { method: "POST", body: formData, signal: controller.signal });
+        clearTimeout(timeoutId);
+        const data = await response.json();
+        if (data.secure_url) return data.secure_url;
+        throw new Error("Cloudinary: " + (data.error?.message || "ошибка загрузки файла"));
+      } catch (e) {
+        clearTimeout(timeoutId);
+        if (e.name === 'AbortError') throw new Error("Превышено время ожидания.");
+        throw e;
+      }
+    }
+
+    async function loadAllData() {
+      try {
+        let catSnap = await getDocs(collection(db, "categories"));
+        let cats = []; catSnap.forEach(d => cats.push({ id: d.id, ...d.data() }));
+        window.AppState.categories = cats;
+
+        let prodSnap = await getDocs(collection(db, "products"));
+        let prods = []; prodSnap.forEach(d => prods.push({ id: d.id, ...d.data() }));
+        window.AppState.products = prods;
+
+        const revQuery = query(collection(db, "reviews"), orderBy("timestamp", "desc"));
+        const revSnap = await getDocs(revQuery);
+        let revs = []; revSnap.forEach(d => revs.push({ id: d.id, ...d.data() }));
+        window.AppState.reviews = revs;
+
+        window.AppState.selectedProducts = [];
+        window.AppState.selectedReviews = [];
+
+        window.renderMainScreen(); window.renderReviews();
+        if (window.AppState.isAdmin) { window.renderAdminProductsList(); window.renderAdminReviewList(); }
+      } catch (e) { console.error(e); alert("Ошибка загрузки данных: " + friendly(e)); }
+    }
+
+    window.saveProductToDB = async function() {
+      const btn = document.getElementById('btn-save-product'); const originalText = btn.innerText;
+      const name = document.getElementById('edit-name').value.trim(); const category = document.getElementById('edit-category').value;
+      let image = document.getElementById('edit-image').value.trim(); 
+      let video = document.getElementById('edit-video-url').value.trim();
+      const desc = document.getElementById('edit-desc').value.trim();
+      const packageStr = document.getElementById('edit-package').value.trim(); const specs = document.getElementById('edit-specs').value.trim();
+      const isSale = document.getElementById('edit-is-sale').checked; const oldPrice = document.getElementById('edit-old-price').value;
+      const newPrice = document.getElementById('edit-new-price').value; const normalPrice = document.getElementById('edit-normal-price').value;
+      const hidden = document.getElementById('edit-hidden').checked; 
+      const fileInputImg = document.getElementById('edit-product-image-file');
+      const fileInputVid = document.getElementById('edit-product-video-file');
+
+      if (!name || !category) return alert("Заполните название и категорию!");
+      if (!isSale && !normalPrice) return alert("Укажите цену!");
+
+      btn.innerText = "СОХРАНЕНИЕ..."; btn.disabled = true;
+      try {
+        if (fileInputVid.files.length > 0) { btn.innerText = "ЗАГРУЗКА ВИДЕО..."; video = await uploadFileToCloudinary(fileInputVid.files[0]); }
+        if (fileInputImg.files.length > 0) { btn.innerText = "ЗАГРУЗКА ФОТО..."; image = await uploadFileToCloudinary(fileInputImg.files[0]); }
+        
+        const productData = { name, category, image, video, desc, package: packageStr, specs, isSale, hidden, oldPrice: isSale ? Number(oldPrice) : null, newPrice: isSale ? Number(newPrice) : null, normalPrice: isSale ? null : Number(normalPrice) };
+        if (window.AppState.currentEditingProductId) { await updateDoc(doc(db, "products", window.AppState.currentEditingProductId), productData); } 
+        else { await addDoc(collection(db, "products"), productData); }
+        alert("Сохранено!"); closeModalBtn('modal-edit-product'); await loadAllData();
+      } catch (e) { alert("Ошибка: " + e.message); } finally { btn.innerText = originalText; btn.disabled = false; }
+    };
+
+    window.deleteProductFromDB = async function(id) { try { await deleteDoc(doc(db, "products", id)); await loadAllData(); } catch (e) { alert(e.message); } };
+    window.deleteMultipleProductsFromDB = async function(ids) { try { await Promise.all(ids.map(id => deleteDoc(doc(db, "products", id)))); await loadAllData(); } catch (e) { alert("Ошибка: " + e.message); } };
+
+    window.saveBulkPricesToDB = async function() {
+      const btn = document.getElementById('btn-save-bulk-price'); btn.disabled = true; btn.innerText = "СОХРАНЕНИЕ...";
+      const inputs = document.querySelectorAll('.bulk-price-input');
+      const promises = [];
+      try {
+        inputs.forEach(input => {
+          const id = input.getAttribute('data-id'); const newPriceVal = Number(input.value);
+          const product = window.AppState.products.find(p => p.id === id);
+          if (product) { const updateData = product.isSale ? { newPrice: newPriceVal } : { normalPrice: newPriceVal }; promises.push(updateDoc(doc(db, "products", id), updateData)); }
+        });
+        await Promise.all(promises); alert("Цены обновлены!"); closeModalBtn('modal-bulk-price'); await loadAllData();
+      } catch (e) { alert("Ошибка: " + e.message); } finally { btn.disabled = false; btn.innerText = "💾 СОХРАНИТЬ ВСЕ ЦЕНЫ"; }
+    };
+
+    window.saveCategoryToDB = async function() {
+      const name = document.getElementById('edit-cat-name').value.trim(); let image = document.getElementById('edit-cat-image').value.trim();
+      const fileInput = document.getElementById('edit-cat-image-file');
+      if (!name) return alert("Введите название!");
+      const btn = document.getElementById('btn-save-category'); btn.disabled = true; btn.innerText = "СОХРАНЕНИЕ...";
+      try {
+        if (fileInput.files.length > 0) { btn.innerText = "ЗАГРУЗКА..."; image = await uploadFileToCloudinary(fileInput.files[0]); btn.innerText = "СОХРАНЕНИЕ..."; }
+        if (window.AppState.currentEditingCategoryId) { await updateDoc(doc(db, "categories", window.AppState.currentEditingCategoryId), { name, image }); } 
+        else { await addDoc(collection(db, "categories"), { name, image }); }
+        closeModalBtn('modal-edit-category'); await loadAllData();
+      } catch (e) { alert("Ошибка: " + e.message); } finally { btn.disabled = false; btn.innerText = "💾 СОХРАНИТЬ"; }
+    };
+
+    window.deleteCategoryFromDB = async function(id) { try { await deleteDoc(doc(db, "categories", id)); await loadAllData(); } catch (e) { alert(e.message); } };
+
+    window.saveReviewToDB = async function() {
+      const name = document.getElementById('add-review-name').value.trim() || "Аноним";
+      const text = document.getElementById('add-review-text').value.trim(); 
+      const stars = parseInt(document.getElementById('add-review-stars').value) || 5;
+      const dateVal = document.getElementById('add-review-date').value;
+      const photoFiles = document.getElementById('add-review-photo').files;
+      const videoFiles = document.getElementById('add-review-video').files;
+      const isEdit = window.AppState.currentEditingReviewId !== null;
+
+      let dateStr = new Date().toLocaleDateString('ru-RU');
+      let timestamp = Date.now();
+      if (dateVal) {
+        const d = new Date(dateVal);
+        timestamp = d.getTime();
+        dateStr = d.toLocaleDateString('ru-RU');
+      }
+
+      const btn = document.getElementById('btn-save-review'); btn.innerText = "ЗАГРУЗКА..."; btn.disabled = true;
+      try {
+        let mediaArr = [];
+        if (isEdit) {
+          const oldRev = window.AppState.reviews.find(r => r.id === window.AppState.currentEditingReviewId);
+          if (oldRev.media) mediaArr = oldRev.media.split(',').filter(u => u.trim());
+        }
+        
+        btn.innerText = "ЗАГРУЗКА ФАЙЛОВ...";
+        for (let i = 0; i < photoFiles.length; i++) { mediaArr.push(await uploadFileToCloudinary(photoFiles[i])); }
+        for (let i = 0; i < videoFiles.length; i++) { mediaArr.push(await uploadFileToCloudinary(videoFiles[i])); }
+        
+        const mediaStr = mediaArr.join(',');
+        
+        if (isEdit) {
+          await updateDoc(doc(db, "reviews", window.AppState.currentEditingReviewId), { name, text, stars, media: mediaStr, date: dateStr, timestamp });
+        } else {
+          await addDoc(collection(db, "reviews"), { name, text, stars, media: mediaStr, date: dateStr, timestamp });
+        }
+        
+        alert(isEdit ? "Обновлено!" : "Опубликовано!"); 
+        closeModalBtn('modal-add-review'); await loadAllData();
+      } catch (e) { alert("Ошибка: " + e.message); } finally { btn.innerText = "💾 СОХРАНИТЬ"; btn.disabled = false; }
+    };
+
+    window.saveBulkReviewsToDB = async function() {
+      const btn = document.getElementById('btn-save-bulk-review');
+      const blocks = document.querySelectorAll('.bulk-review-block');
+      
+      if (blocks.length === 0) return alert("Добавьте хотя бы один отзыв!");
+
+      btn.innerText = "СОХРАНЕНИЕ..."; btn.disabled = true;
+      let successCount = 0;
+
+      try {
+        for (let block of blocks) {
+          const name = block.querySelector('.bulk-name').value.trim() || "Аноним";
+          const dateVal = block.querySelector('.bulk-date').value;
+          const stars = parseInt(block.querySelector('.bulk-stars').value) || 5;
+          const text = block.querySelector('.bulk-text').value.trim();
+          const fileInput = block.querySelector('.bulk-file');
+          
+          let dateStr = new Date().toLocaleDateString('ru-RU');
+          let timestamp = Date.now();
+          if (dateVal) {
+            const d = new Date(dateVal);
+            timestamp = d.getTime();
+            dateStr = d.toLocaleDateString('ru-RU');
+          }
+
+          let mediaArr = [];
+          if (fileInput.files.length > 0) {
+            btn.innerText = `ЗАГРУЗКА ФАЙЛОВ (${successCount + 1}/${blocks.length})...`;
+            for (let i = 0; i < fileInput.files.length; i++) {
+              mediaArr.push(await uploadFileToCloudinary(fileInput.files[i]));
+            }
+          }
+
+          btn.innerText = `СОХРАНЕНИЕ (${successCount + 1}/${blocks.length})...`;
+          await addDoc(collection(db, "reviews"), { name, text, stars, media: mediaArr.join(','), date: dateStr, timestamp });
+          successCount++;
+        }
+        
+        alert(`Успешно добавлено отзывов: ${successCount}`); 
+        closeModalBtn('modal-bulk-review'); await loadAllData();
+      } catch (e) { 
+        alert("Ошибка при массовом добавлении: " + e.message); 
+      } finally { 
+        btn.innerText = "💾 СОХРАНИТЬ ВСЕ ОТЗЫВЫ"; btn.disabled = false; 
+      }
+    };
+
+    window.deleteMultipleReviewsFromDB = async function(ids) {
+      try {
+        await Promise.all(ids.map(id => deleteDoc(doc(db, "reviews", id))));
+        await loadAllData();
+      } catch (e) { alert("Ошибка: " + e.message); }
+    };
+
+    loadAllData();
+  </script>
+</body>
+</html>
