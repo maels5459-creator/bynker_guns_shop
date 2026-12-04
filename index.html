@@ -38,7 +38,6 @@
   .action-btn span { font-size:20px; }
   .action-btn .btn-text { font-size:10px; line-height:1.2; }
 
-  /* Сетка категорий (2 в ряд) */
   .category-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px 16px; }
   .cat-card { width:100%; height:100px; border-radius:12px; position:relative; overflow:hidden; cursor:pointer; border:1px solid var(--border); background:#111; }
   .cat-card img { width:100%; height:100%; object-fit:cover; opacity:.6; transition:.3s; }
@@ -66,7 +65,6 @@
   .pv-back { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; display:flex; align-items:center; gap:8px; }
   .pv-title-top { font-size:16px; font-weight:800; flex-grow:1; text-align:center; padding-right:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   
-  /* Слайдер для нескольких фото */
   .pv-media-container { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; width:100%; background:#000; border-bottom:1px solid var(--border); scrollbar-width:none; }
   .pv-media-container::-webkit-scrollbar { display:none; }
   .pv-media-container video, .pv-media-container img { min-width:100%; display:block; object-fit:contain; max-height:500px; background:#000; scroll-snap-align:start; }
@@ -74,13 +72,17 @@
   .pv-content { padding:16px; padding-bottom:100px; }
   .pv-model-name { font-size:24px; font-weight:900; margin-bottom:8px; line-height:1.1; }
   .pv-price { font-size:20px; font-weight:800; color:var(--blue); margin-bottom:16px; display:inline-block; }
-  .pv-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
-  .pv-btn { background:var(--panel); border:1px solid var(--border); color:#fff; padding:12px; border-radius:10px; text-align:center; font-size:11px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
+  
+  /* Кнопки в карточке товара, такие же как на главной */
+  .pv-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:24px; }
+  .pv-actions .action-btn { padding:10px 6px; font-size:11px; }
+
   .info-section { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
   .info-title { font-size:14px; font-weight:800; margin-bottom:12px; color:var(--gold); display:flex; align-items:center; gap:8px; }
   .info-list { list-style:none; font-size:13px; color:#ccc; line-height:1.6; }
   .info-list li { margin-bottom:6px; padding-left:14px; position:relative; }
   .info-list li::before { content:"•"; color:var(--blue); position:absolute; left:0; font-weight:bold; }
+  
   .pv-sticky-bottom { position:fixed; bottom:0; left:0; right:0; padding:12px 16px calc(12px + env(safe-area-inset-bottom)); background:rgba(15,15,15,.95); border-top:1px solid var(--border); backdrop-filter:blur(10px); z-index:210; display:flex; justify-content:center; }
   .btn-order-main { width:100%; max-width:500px; background:var(--blue); color:#fff; border:none; padding:16px; border-radius:12px; font-size:16px; font-weight:800; text-transform:uppercase; cursor:pointer; box-shadow:0 4px 15px rgba(59,130,246,.3); transition:.2s; }
   .btn-order-main:active { transform:scale(.98); }
@@ -178,9 +180,10 @@
       <div class="reviews-track" id="marquee-track"></div>
     </div>
 
+    <!-- Кнопки на главной (изменены названия) -->
     <div class="action-buttons-grid">
-      <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="action-btn"><span>✅</span><div class="btn-text">Отзывы</div></a>
-      <a href="https://t.me/Bunker24_7" target="_blank" class="action-btn"><span>💬</span><div class="btn-text">Контакты</div></a>
+      <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="action-btn"><span>✅</span><div class="btn-text">Отзывы<br>покупателей</div></a>
+      <a href="https://t.me/Bunker24_7" target="_blank" class="action-btn"><span>💬</span><div class="btn-text">Контакты<br>для заказа</div></a>
       <div class="action-btn" onclick="openModal('modal-conditions')"><span>🚚</span><div class="btn-text">Доставка по РФ,<br>самовывоз</div></div>
     </div>
 
@@ -214,25 +217,23 @@
       <div class="pv-model-name" id="pv-name"></div>
       <div class="pv-price" id="pv-price"></div>
       
-      <!-- Кнопки внутри товара -->
-      <div class="pv-actions">
-        <div class="pv-btn" onclick="openModal('modal-conditions')">🚚 Доставка по РФ</div>
-        <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="pv-btn">✅ Отзывы</a>
+      <!-- Кнопки внутри товара (теперь как на главной) -->
+      <div class="action-buttons-grid" style="margin:0 0 24px 0;">
+        <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="action-btn"><span>✅</span><div class="btn-text">Отзывы<br>покупателей</div></a>
+        <a href="https://t.me/Bunker24_7" target="_blank" class="action-btn"><span>💬</span><div class="btn-text">Контакты<br>для заказа</div></a>
+        <div class="action-btn" onclick="openModal('modal-conditions')"><span>🚚</span><div class="btn-text">Доставка по РФ</div></div>
       </div>
 
-      <!-- Блок описания -->
       <div class="info-section" id="pv-desc-section">
         <div class="info-title">📝 Описание</div>
         <div id="pv-desc" style="font-size:13px; color:#ccc; line-height:1.6;"></div>
       </div>
 
-      <!-- Блок характеристик -->
       <div class="info-section" id="pv-specs-section">
         <div class="info-title">⚙️ Характеристики</div>
         <ul class="info-list" id="pv-specs"></ul>
       </div>
 
-      <!-- Блок комплектации -->
       <div class="info-section" id="pv-package-section">
         <div class="info-title">📦 Комплектация</div>
         <div id="pv-package" style="font-size:13px; color:#ccc; line-height:1.5;"></div>
@@ -259,7 +260,7 @@
   <div class="view" id="view-reviews">
     <div class="pv-header">
       <button class="pv-back" onclick="switchView('view-main')">← Назад</button>
-      <div class="pv-title-top">Все отзывы</div>
+      <div class="pv-title-top">Отзывы покупателей</div>
     </div>
     <div class="reviews-list" id="reviews-list-page"></div>
   </div>
@@ -465,7 +466,7 @@
     <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;"><span class="nav-icon">📦</span><span>Каталог</span></a>
     <a href="#" class="nav-item" onclick="switchView('view-cart'); return false;"><span class="nav-icon">🛒</span><span>Корзина</span></a>
     <a href="#" class="nav-item" onclick="switchView('view-reviews'); return false;"><span class="nav-icon">⭐</span><span>Отзывы</span></a>
-    <a href="https://t.me/Bunker24_7" target="_blank" class="nav-item"><span class="nav-icon">💬</span><span>Связь</span></a>
+    <a href="https://t.me/Bunker24_7" target="_blank" class="nav-item"><span class="nav-icon">💬</span><span>Контакты для заказа</span></a>
   </div>
 
   <!-- ЛОГИКА -->
@@ -482,6 +483,19 @@
 
     function formatPrice(num) { return !num ? "0 ₽" : parseInt(num).toLocaleString('ru-RU') + ' ₽'; }
     
+    // СОРТИРОВКА КАТЕГОРИЙ: Охолощенное перед Комплектующими, Комплектующие в конце
+    function sortCategoriesList(cats) {
+      return cats.sort((a, b) => {
+        let nameA = a.name.toLowerCase();
+        let nameB = b.name.toLowerCase();
+        if (nameA.includes('охолощ') && nameB.includes('комплект')) return -1;
+        if (nameA.includes('комплект') && nameB.includes('охолощ')) return 1;
+        if (nameA.includes('комплект')) return 1;
+        if (nameB.includes('комплект')) return -1;
+        return 0;
+      });
+    }
+
     function openModal(id) {
       document.getElementById(id).classList.add('active');
       if (id === 'modal-conditions') {
@@ -508,6 +522,8 @@
 
     window.renderMainScreen = function() {
       const catContainer = document.getElementById('category-container');
+      sortCategoriesList(State.categories); // Сортируем перед выводом
+      
       let catHTML = State.categories.map(c => `<div class="cat-card" onclick="filterByCategory('${c.name}')"><img src="${c.image || PLACEHOLDER_IMG}" onerror="this.src='${PLACEHOLDER_IMG}'"><div class="cat-overlay"><div class="cat-title">${c.name}</div></div></div>`).join('');
       if (State.isAdmin) { catHTML += `<div class="cat-add-btn" onclick="openEditCategory(null)"><span>+</span>Добавить</div>`; }
       catContainer.innerHTML = catHTML;
@@ -518,8 +534,20 @@
       const container = document.getElementById('catalog-container');
       const visibleProducts = State.products.filter(p => !p.hidden);
       if (visibleProducts.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Товаров пока нет</div>'; return; }
+      
       const groups = {};
-      visibleProducts.forEach(p => { if (!groups[p.category]) groups[p.category] = []; groups[p.category].push(p); });
+      // Проходимся по отсортированным категориям, чтобы товары выводились в правильном порядке
+      sortCategoriesList(State.categories).forEach(cat => {
+        const items = visibleProducts.filter(p => p.category === cat.name);
+        if (items.length > 0) groups[cat.name] = items;
+      });
+      
+      // На случай если есть товары с категориями, которых нет в списке категорий
+      visibleProducts.forEach(p => {
+        if (!groups[p.category]) groups[p.category] = [];
+        if (!Object.keys(groups).includes(p.category)) groups[p.category].push(p);
+      });
+
       container.innerHTML = Object.entries(groups).map(([category, items]) => `<div class="category-group"><div class="group-title">${category} <span>${items.length} шт.</span></div><div class="grid">${items.map(p => renderProductCard(p)).join('')}</div></div>`).join('');
     }
 
@@ -565,7 +593,6 @@
       if (p.isSale) { priceHTML = `<div class="pv-price" style="color:var(--red);">${formatPrice(p.newPrice)}<span style="text-decoration:line-through; font-size:16px; color:#888; margin-left:10px;">${formatPrice(p.oldPrice)}</span></div>`; }
       document.getElementById('pv-price').innerHTML = priceHTML;
 
-      // Умное скрытие пустых полей
       const descSec = document.getElementById('pv-desc-section');
       if (p.desc && p.desc.trim() !== '') {
         document.getElementById('pv-desc').innerText = p.desc;
@@ -985,7 +1012,6 @@
         
         let imageUrls = imageUrlInput ? imageUrlInput.split(',').filter(u=>u.trim()) : [];
         
-        // Загрузка нескольких фото
         if (fileInputImg.files.length > 0) {
           btn.innerText = "ЗАГРУЗКА ФОТО...";
           for (let i = 0; i < fileInputImg.files.length; i++) {
