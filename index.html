@@ -38,14 +38,14 @@
   .action-btn span { font-size:20px; }
   .action-btn .btn-text { font-size:10px; line-height:1.2; }
 
-  .category-scroll { display:flex; overflow-x:auto; gap:10px; padding:0 16px 16px; scroll-snap-type:x mandatory; scrollbar-width:none; }
-  .category-scroll::-webkit-scrollbar { display:none; }
-  .cat-card { min-width:140px; height:100px; border-radius:12px; position:relative; overflow:hidden; scroll-snap-align:start; cursor:pointer; border:1px solid var(--border); background:#111; }
+  /* Сетка категорий (2 в ряд) */
+  .category-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px 16px; }
+  .cat-card { width:100%; height:100px; border-radius:12px; position:relative; overflow:hidden; cursor:pointer; border:1px solid var(--border); background:#111; }
   .cat-card img { width:100%; height:100%; object-fit:cover; opacity:.6; transition:.3s; }
   .cat-card:active img { transform:scale(1.1); opacity:.8; }
   .cat-overlay { position:absolute; inset:0; background:linear-gradient(to top,rgba(0,0,0,.9) 0%,rgba(0,0,0,.1) 100%); padding:10px; display:flex; flex-direction:column; justify-content:flex-end; }
   .cat-title { font-size:12px; font-weight:800; text-transform:uppercase; color:#fff; line-height:1.2; margin-bottom:2px; }
-  .cat-add-btn { min-width:100px; height:100px; border-radius:12px; border:2px dashed var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--blue); cursor:pointer; background:rgba(59,130,246,.05); font-size:12px; font-weight:800; gap:5px; }
+  .cat-add-btn { width:100%; height:100px; border-radius:12px; border:2px dashed var(--border); display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--blue); cursor:pointer; background:rgba(59,130,246,.05); font-size:12px; font-weight:800; gap:5px; }
   .cat-add-btn span { font-size:24px; }
 
   .category-group { margin-bottom:24px; }
@@ -65,13 +65,17 @@
   .pv-header { display:flex; justify-content:space-between; align-items:center; padding:16px; background:rgba(10,10,10,.9); position:sticky; top:0; z-index:10; }
   .pv-back { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; display:flex; align-items:center; gap:8px; }
   .pv-title-top { font-size:16px; font-weight:800; flex-grow:1; text-align:center; padding-right:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .pv-media-container { width:100%; background:#000; border-bottom:1px solid var(--border); }
-  .pv-media-container video, .pv-media-container img { width:100%; display:block; object-fit:contain; max-height:500px; background:#000; }
+  
+  /* Слайдер для нескольких фото */
+  .pv-media-container { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; width:100%; background:#000; border-bottom:1px solid var(--border); scrollbar-width:none; }
+  .pv-media-container::-webkit-scrollbar { display:none; }
+  .pv-media-container video, .pv-media-container img { min-width:100%; display:block; object-fit:contain; max-height:500px; background:#000; scroll-snap-align:start; }
+
   .pv-content { padding:16px; padding-bottom:100px; }
   .pv-model-name { font-size:24px; font-weight:900; margin-bottom:8px; line-height:1.1; }
   .pv-price { font-size:20px; font-weight:800; color:var(--blue); margin-bottom:16px; display:inline-block; }
   .pv-actions { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:24px; }
-  .pv-btn { background:var(--panel); border:1px solid var(--border); color:#fff; padding:12px; border-radius:10px; text-align:center; font-size:11px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; }
+  .pv-btn { background:var(--panel); border:1px solid var(--border); color:#fff; padding:12px; border-radius:10px; text-align:center; font-size:11px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px; text-decoration:none; }
   .info-section { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
   .info-title { font-size:14px; font-weight:800; margin-bottom:12px; color:var(--gold); display:flex; align-items:center; gap:8px; }
   .info-list { list-style:none; font-size:13px; color:#ccc; line-height:1.6; }
@@ -175,13 +179,13 @@
     </div>
 
     <div class="action-buttons-grid">
-      <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="action-btn"><span>⭐</span><div class="btn-text">Отзывы</div></a>
+      <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="action-btn"><span>✅</span><div class="btn-text">Отзывы</div></a>
       <a href="https://t.me/Bunker24_7" target="_blank" class="action-btn"><span>💬</span><div class="btn-text">Контакты</div></a>
-      <div class="action-btn" onclick="openModal('modal-conditions')"><span>🚚</span><div class="btn-text">Доставка по РФ,<br>самовывоз из магазина</div></div>
+      <div class="action-btn" onclick="openModal('modal-conditions')"><span>🚚</span><div class="btn-text">Доставка по РФ,<br>самовывоз</div></div>
     </div>
 
     <div style="padding:0 16px 12px; font-size:15px; font-weight:800;">Категории</div>
-    <div class="category-scroll" id="category-container"></div>
+    <div class="category-grid" id="category-container"></div>
 
     <div style="padding:0 16px 12px; font-size:15px; font-weight:800;">Каталог товаров</div>
     <div id="catalog-container"></div>
@@ -209,21 +213,33 @@
     <div class="pv-content">
       <div class="pv-model-name" id="pv-name"></div>
       <div class="pv-price" id="pv-price"></div>
+      
+      <!-- Кнопки внутри товара -->
       <div class="pv-actions">
         <div class="pv-btn" onclick="openModal('modal-conditions')">🚚 Доставка по РФ</div>
-        <div class="pv-btn" onclick="switchView('view-reviews')">⭐ Отзывы</div>
+        <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="pv-btn">✅ Отзывы</a>
       </div>
-      <div class="info-section">
+
+      <!-- Блок описания -->
+      <div class="info-section" id="pv-desc-section">
+        <div class="info-title">📝 Описание</div>
+        <div id="pv-desc" style="font-size:13px; color:#ccc; line-height:1.6;"></div>
+      </div>
+
+      <!-- Блок характеристик -->
+      <div class="info-section" id="pv-specs-section">
         <div class="info-title">⚙️ Характеристики</div>
         <ul class="info-list" id="pv-specs"></ul>
       </div>
-      <div class="info-section">
+
+      <!-- Блок комплектации -->
+      <div class="info-section" id="pv-package-section">
         <div class="info-title">📦 Комплектация</div>
         <div id="pv-package" style="font-size:13px; color:#ccc; line-height:1.5;"></div>
       </div>
     </div>
     <div class="pv-sticky-bottom">
-      <button class="btn-order-main" id="add-cart-btn" onclick="addToCartFromProduct()">ДОБАВИТЬ В КОРЗИНУ</button>
+      <button class="btn-order-main" id="add-cart-btn" onclick="addToCartFromProduct()">ЗАКАЗАТЬ</button>
     </div>
   </div>
 
@@ -235,7 +251,7 @@
     </div>
     <div class="pv-content" id="cart-items-container" style="padding-bottom:120px;"></div>
     <div class="pv-sticky-bottom">
-      <button class="btn-order-main" onclick="checkoutCart()">ЗАКАЗАТЬ</button>
+      <button class="btn-order-main" onclick="checkoutCart()">ОФОРМИТЬ ЗАКАЗ</button>
     </div>
   </div>
 
@@ -351,14 +367,14 @@
       <div style="font-size:11px; color:#888; margin-bottom:10px;">Или вставь ссылку на видео:</div>
       <input type="text" id="edit-video-url" class="admin-input" placeholder="https://...mp4">
 
-      <label class="file-input-label">📸 Загрузить фото товара</label>
-      <input type="file" id="edit-product-image-file" class="admin-input" accept="image/*" style="padding:8px;">
-      <div style="font-size:11px; color:#888; margin-bottom:10px;">Или вставь ссылку на фото:</div>
-      <input type="text" id="edit-image" class="admin-input" placeholder="https://...">
+      <label class="file-input-label">📸 Загрузить фото товара (можно выбрать сразу несколько)</label>
+      <input type="file" id="edit-product-image-file" class="admin-input" accept="image/*" multiple style="padding:8px;">
+      <div style="font-size:11px; color:#888; margin-bottom:10px;">Или вставь ссылки на фото (через запятую):</div>
+      <input type="text" id="edit-image" class="admin-input" placeholder="https://..., https://...">
 
-      <textarea id="edit-desc" class="admin-input" rows="2" placeholder="Краткое описание"></textarea>
-      <textarea id="edit-package" class="admin-input" rows="2" placeholder="Комплектация"></textarea>
-      <textarea id="edit-specs" class="admin-input" rows="3" placeholder="Характеристики (каждая с новой строки)"></textarea>
+      <textarea id="edit-desc" class="admin-input" rows="2" placeholder="Краткое описание (если пусто, скроется)"></textarea>
+      <textarea id="edit-package" class="admin-input" rows="2" placeholder="Комплектация (если пусто, скроется)"></textarea>
+      <textarea id="edit-specs" class="admin-input" rows="3" placeholder="Характеристики по одной на строку (если пусто, скроется)"></textarea>
 
       <div style="background:#222; padding:12px; border-radius:8px; margin-bottom:12px;">
         <label class="admin-toggle-label"><input type="checkbox" id="edit-is-sale" onchange="toggleSaleInputs()"> Включить режим АКЦИИ</label>
@@ -465,6 +481,7 @@
     const PLACEHOLDER_IMG = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect fill='%23151515' width='400' height='300'/><text x='50%' y='50%' fill='%23fbbf24' font-family='sans-serif' font-size='24' font-weight='bold' letter-spacing='4' text-anchor='middle' dy='.3em'>БУНКЕР</text></svg>";
 
     function formatPrice(num) { return !num ? "0 ₽" : parseInt(num).toLocaleString('ru-RU') + ' ₽'; }
+    
     function openModal(id) {
       document.getElementById(id).classList.add('active');
       if (id === 'modal-conditions') {
@@ -510,7 +527,10 @@
       let priceHTML = `<div class="card-price">${formatPrice(p.normalPrice || 0)}</div>`;
       let saleBadge = '';
       if (p.isSale) { priceHTML = `<div class="card-price" style="color:var(--red);">${formatPrice(p.newPrice)} <span class="card-old-price">${formatPrice(p.oldPrice)}</span></div>`; saleBadge = `<div class="sale-badge">АКЦИЯ</div>`; }
-      return `<div class="card" onclick="openProduct('${p.id}')">${saleBadge}<img class="card-img" src="${p.image || PLACEHOLDER_IMG}" onerror="this.src='${PLACEHOLDER_IMG}'"><div class="card-body"><div class="card-title">${p.name}</div>${priceHTML}<button class="btn-add">Подробнее</button></div></div>`;
+      
+      let imgUrl = p.image ? p.image.split(',')[0] : PLACEHOLDER_IMG;
+
+      return `<div class="card" onclick="openProduct('${p.id}')">${saleBadge}<img class="card-img" src="${imgUrl}" onerror="this.src='${PLACEHOLDER_IMG}'"><div class="card-body"><div class="card-title">${p.name}</div>${priceHTML}<button class="btn-add">Подробнее</button></div></div>`;
     }
 
     function filterByCategory(categoryName) {
@@ -526,9 +546,16 @@
       State.currentProductId = id;
       
       let mediaHTML = '';
-      if (p.video) mediaHTML += `<video src="${p.video}" controls playsinline style="width:100%; display:block; object-fit:contain; max-height:500px; background:#000;"></video>`;
-      if (p.image) mediaHTML += `<img src="${p.image}" style="width:100%; display:block; object-fit:contain; max-height:500px; background:#000;" onerror="this.src='${PLACEHOLDER_IMG}'">`;
-      if (!p.video && !p.image) mediaHTML = `<img src="${PLACEHOLDER_IMG}" style="width:100%; display:block; object-fit:contain; max-height:500px; background:#000;">`;
+      if (p.video) mediaHTML += `<video src="${p.video}" controls playsinline></video>`;
+      
+      let imgUrls = p.image ? p.image.split(',').filter(u=>u.trim()) : [];
+      if (imgUrls.length > 0) {
+        imgUrls.forEach(url => {
+          mediaHTML += `<img src="${url}" onerror="this.src='${PLACEHOLDER_IMG}'">`;
+        });
+      } else if (!p.video) {
+        mediaHTML = `<img src="${PLACEHOLDER_IMG}">`;
+      }
       document.getElementById('pv-media-container').innerHTML = mediaHTML;
 
       document.getElementById('pv-header-title').innerText = p.name;
@@ -537,12 +564,34 @@
       let priceHTML = `<div class="pv-price">${formatPrice(p.normalPrice || 0)}</div>`;
       if (p.isSale) { priceHTML = `<div class="pv-price" style="color:var(--red);">${formatPrice(p.newPrice)}<span style="text-decoration:line-through; font-size:16px; color:#888; margin-left:10px;">${formatPrice(p.oldPrice)}</span></div>`; }
       document.getElementById('pv-price').innerHTML = priceHTML;
+
+      // Умное скрытие пустых полей
+      const descSec = document.getElementById('pv-desc-section');
+      if (p.desc && p.desc.trim() !== '') {
+        document.getElementById('pv-desc').innerText = p.desc;
+        descSec.style.display = 'block';
+      } else {
+        descSec.style.display = 'none';
+      }
+
+      const specsSec = document.getElementById('pv-specs-section');
+      if (p.specs && p.specs.trim() !== '') {
+        const specsList = p.specs.split('\n').filter(s => s.trim() !== '');
+        document.getElementById('pv-specs').innerHTML = specsList.map(s => `<li>${s}</li>`).join('');
+        specsSec.style.display = 'block';
+      } else {
+        specsSec.style.display = 'none';
+      }
+
+      const packageSec = document.getElementById('pv-package-section');
+      if (p.package && p.package.trim() !== '') {
+        document.getElementById('pv-package').innerText = p.package;
+        packageSec.style.display = 'block';
+      } else {
+        packageSec.style.display = 'none';
+      }
       
-      const specsList = p.specs ? p.specs.split('\n').filter(s => s.trim() !== '') : [];
-      document.getElementById('pv-specs').innerHTML = specsList.map(s => `<li>${s}</li>`).join('');
-      document.getElementById('pv-package').innerText = p.package || 'Не указана';
-      
-      const btn = document.getElementById('add-cart-btn'); btn.innerText = "ДОБАВИТЬ В КОРЗИНУ"; btn.style.background = "var(--blue)";
+      const btn = document.getElementById('add-cart-btn'); btn.innerText = "ЗАКАЗАТЬ"; btn.style.background = "var(--blue)";
       switchView('view-product');
     }
 
@@ -559,7 +608,8 @@
       container.innerHTML = State.cart.length === 0 ? '<div style="padding:40px;text-align:center;color:#888;">Корзина пуста</div>' : '';
       State.cart.forEach((item, i) => {
         let priceStr = item.product.isSale ? formatPrice(item.product.newPrice) : formatPrice(item.product.normalPrice);
-        container.innerHTML += `<div class="cart-item"><input type="checkbox" class="cart-checkbox" ${item.selected ? 'checked' : ''} onchange="State.cart[${i}].selected = !State.cart[${i}].selected"><img class="cart-img" src="${item.product.image || PLACEHOLDER_IMG}" onerror="this.src='${PLACEHOLDER_IMG}'"><div class="cart-info"><div class="cart-name">${item.product.name}</div><div class="cart-price">${priceStr}</div></div></div>`;
+        let imgUrl = item.product.image ? item.product.image.split(',')[0] : PLACEHOLDER_IMG;
+        container.innerHTML += `<div class="cart-item"><input type="checkbox" class="cart-checkbox" ${item.selected ? 'checked' : ''} onchange="State.cart[${i}].selected = !State.cart[${i}].selected"><img class="cart-img" src="${imgUrl}" onerror="this.src='${PLACEHOLDER_IMG}'"><div class="cart-info"><div class="cart-name">${item.product.name}</div><div class="cart-price">${priceStr}</div></div></div>`;
       });
     }
 
@@ -671,8 +721,18 @@
       
       if (isEdit) {
         const p = State.products.find(x => x.id === id);
-        document.getElementById('edit-name').value = p.name; catSelect.value = p.category; document.getElementById('edit-image').value = p.image || ''; document.getElementById('edit-video-url').value = p.video || ''; document.getElementById('edit-desc').value = p.desc || ''; document.getElementById('edit-package').value = p.package || ''; document.getElementById('edit-specs').value = p.specs || '';
-        document.getElementById('edit-is-sale').checked = p.isSale || false; document.getElementById('edit-old-price').value = p.oldPrice || ''; document.getElementById('edit-new-price').value = p.newPrice || ''; document.getElementById('edit-normal-price').value = p.normalPrice || ''; document.getElementById('edit-hidden').checked = p.hidden || false;
+        document.getElementById('edit-name').value = p.name; 
+        catSelect.value = p.category; 
+        document.getElementById('edit-image').value = p.image || ''; 
+        document.getElementById('edit-video-url').value = p.video || ''; 
+        document.getElementById('edit-desc').value = p.desc || ''; 
+        document.getElementById('edit-package').value = p.package || ''; 
+        document.getElementById('edit-specs').value = p.specs || '';
+        document.getElementById('edit-is-sale').checked = p.isSale || false; 
+        document.getElementById('edit-old-price').value = p.oldPrice || ''; 
+        document.getElementById('edit-new-price').value = p.newPrice || ''; 
+        document.getElementById('edit-normal-price').value = p.normalPrice || ''; 
+        document.getElementById('edit-hidden').checked = p.hidden || false;
       } else {
         document.getElementById('edit-name').value = ''; document.getElementById('edit-image').value = ''; document.getElementById('edit-video-url').value = ''; document.getElementById('edit-desc').value = ''; document.getElementById('edit-package').value = ''; document.getElementById('edit-specs').value = '';
         document.getElementById('edit-is-sale').checked = false; document.getElementById('edit-old-price').value = ''; document.getElementById('edit-new-price').value = ''; document.getElementById('edit-normal-price').value = ''; document.getElementById('edit-hidden').checked = false;
@@ -905,8 +965,9 @@
     window.saveProductToDB = async function() {
       const btn = document.getElementById('btn-save-product'); const originalText = btn.innerText;
       const name = document.getElementById('edit-name').value.trim(); const category = document.getElementById('edit-category').value;
-      let image = document.getElementById('edit-image').value.trim(); 
       let video = document.getElementById('edit-video-url').value.trim();
+      let imageUrlInput = document.getElementById('edit-image').value.trim();
+      
       const desc = document.getElementById('edit-desc').value.trim();
       const packageStr = document.getElementById('edit-package').value.trim(); const specs = document.getElementById('edit-specs').value.trim();
       const isSale = document.getElementById('edit-is-sale').checked; const oldPrice = document.getElementById('edit-old-price').value;
@@ -921,9 +982,33 @@
       btn.innerText = "СОХРАНЕНИЕ..."; btn.disabled = true;
       try {
         if (fileInputVid.files.length > 0) { btn.innerText = "ЗАГРУЗКА ВИДЕО..."; video = await uploadFileToCloudinary(fileInputVid.files[0]); }
-        if (fileInputImg.files.length > 0) { btn.innerText = "ЗАГРУЗКА ФОТО..."; image = await uploadFileToCloudinary(fileInputImg.files[0]); }
         
-        const productData = { name, category, image, video, desc, package: packageStr, specs, isSale, hidden, oldPrice: isSale ? Number(oldPrice) : null, newPrice: isSale ? Number(newPrice) : null, normalPrice: isSale ? null : Number(normalPrice) };
+        let imageUrls = imageUrlInput ? imageUrlInput.split(',').filter(u=>u.trim()) : [];
+        
+        // Загрузка нескольких фото
+        if (fileInputImg.files.length > 0) {
+          btn.innerText = "ЗАГРУЗКА ФОТО...";
+          for (let i = 0; i < fileInputImg.files.length; i++) {
+             const url = await uploadFileToCloudinary(fileInputImg.files[i]);
+             imageUrls.push(url);
+          }
+        }
+        
+        const productData = { 
+            name, 
+            category, 
+            image: imageUrls.join(','), 
+            video, 
+            desc, 
+            package: packageStr, 
+            specs, 
+            isSale, 
+            hidden, 
+            oldPrice: isSale ? Number(oldPrice) : null, 
+            newPrice: isSale ? Number(newPrice) : null, 
+            normalPrice: isSale ? null : Number(normalPrice) 
+        };
+        
         if (window.AppState.currentEditingProductId) { await updateDoc(doc(db, "products", window.AppState.currentEditingProductId), productData); } 
         else { await addDoc(collection(db, "products"), productData); }
         alert("Сохранено!"); closeModalBtn('modal-edit-product'); await loadAllData();
