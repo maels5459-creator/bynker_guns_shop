@@ -365,12 +365,12 @@
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header"><div class="modal-title">🔐 ВХОД В АДМИНКУ</div><button class="modal-close" onclick="closeModalBtn('modal-admin-login')">✕</button></div>
       <div id="login-pin-step">
-        <input type="password" id="admin-pin" class="admin-input" placeholder="Введите PIN-код" maxlength="4" inputmode="numeric">
+        <input type="password" id="admin-pin" class="admin-input" placeholder="Введите PIN-код" maxlength="4" inputmode="numeric" onkeydown="if(event.key==='Enter') checkPin()">
         <button class="admin-btn" onclick="checkPin()">Войти по PIN</button>
         <span class="forgot-pin-link" onclick="showForgotPin()">Забыли пин-код?</span>
       </div>
       <div id="login-pass-step" style="display:none;">
-        <input type="password" id="admin-pass" class="admin-input" placeholder="Введите пароль">
+        <input type="password" id="admin-pass" class="admin-input" placeholder="Введите пароль" onkeydown="if(event.key==='Enter') checkPassword()">
         <button class="admin-btn" onclick="checkPassword()">Войти по паролю</button>
         <span class="forgot-pin-link" onclick="showPinStep()">Вернуться к PIN</span>
       </div>
@@ -650,7 +650,6 @@
       
       const groups = {};
       sortCategoriesList(State.categories).forEach(cat => {
-        // СОРТИРОВКА ТОВАРОВ ПО sortOrder
         const items = visibleProducts.filter(p => p.category === cat.name).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
         if (items.length > 0) groups[cat.name] = items;
       });
@@ -807,20 +806,47 @@
         document.getElementById('admin-pin').value = ''; 
         document.getElementById('admin-pass').value = ''; 
         openModal('modal-admin-login'); 
+        setTimeout(() => document.getElementById('admin-pin').focus(), 300);
     }
-    function showForgotPin() { document.getElementById('login-pin-step').style.display = 'none'; document.getElementById('login-pass-step').style.display = 'block'; }
-    function showPinStep() { document.getElementById('login-pass-step').style.display = 'none'; document.getElementById('login-pin-step').style.display = 'block'; }
+    function showForgotPin() { 
+        document.getElementById('login-pin-step').style.display = 'none'; 
+        document.getElementById('login-pass-step').style.display = 'block'; 
+        document.getElementById('admin-pass').value = '';
+        setTimeout(() => document.getElementById('admin-pass').focus(), 100);
+    }
+    function showPinStep() { 
+        document.getElementById('login-pass-step').style.display = 'none'; 
+        document.getElementById('login-pin-step').style.display = 'block'; 
+        document.getElementById('admin-pin').value = '';
+        setTimeout(() => document.getElementById('admin-pin').focus(), 100);
+    }
     
     function checkPin() { 
+        const pinInput = document.getElementById('admin-pin');
         const currentPin = localStorage.getItem('admin_pin') || '0000';
-        if (document.getElementById('admin-pin').value === currentPin) { closeModalBtn('modal-admin-login'); setAdminMode(true); } 
-        else { alert("Неверный PIN-код!"); } 
+        if (pinInput.value === currentPin) { 
+            pinInput.value = '';
+            closeModalBtn('modal-admin-login'); 
+            setAdminMode(true); 
+        } else { 
+            alert("Неверный PIN-код!"); 
+            pinInput.value = '';
+            pinInput.focus();
+        } 
     }
     
     function checkPassword() { 
+        const passInput = document.getElementById('admin-pass');
         const currentPass = localStorage.getItem('admin_pass') || 'бункер';
-        if (document.getElementById('admin-pass').value.toLowerCase() === currentPass.toLowerCase()) { closeModalBtn('modal-admin-login'); setAdminMode(true); } 
-        else { alert("Неверный пароль!"); } 
+        if (passInput.value.toLowerCase() === currentPass.toLowerCase()) { 
+            passInput.value = '';
+            closeModalBtn('modal-admin-login'); 
+            setAdminMode(true); 
+        } else { 
+            alert("Неверный пароль!"); 
+            passInput.value = '';
+            passInput.focus();
+        } 
     }
 
     function setAdminMode(isAdmin) {
@@ -891,12 +917,10 @@
       if (window.deleteMultipleProductsFromDB) window.deleteMultipleProductsFromDB(State.selectedProducts);
     }
 
-    // ОБНОВЛЕННЫЙ СПИСОК ТОВАРОВ В АДМИНКЕ (с фото, описанием и сортировкой)
     function renderAdminProductsList() {
       const list = document.getElementById('admin-product-list'); 
       const query = document.getElementById('admin-product-search').value.toLowerCase();
       
-      // Берем все товары, сортируем по sortOrder
       let filtered = [...State.products].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
       
       if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
@@ -914,7 +938,6 @@
         
         let imgUrl = p.image ? p.image.split(',')[0] : PLACEHOLDER_IMG;
         
-        // Берем краткое описание
         const normName = t => String(t || '').replace(/[📦\s]/gu, '').toLowerCase();
         let descTxt = (p.desc || '').trim();
         { const lines = descTxt.split('\n'); if (lines.length && normName(lines[0]) === normName(p.name)) { lines.shift(); descTxt = lines.join('\n').trim(); } }
@@ -940,12 +963,10 @@
       }).join('');
     }
 
-    // ФУНКЦИЯ ПЕРЕМЕЩЕНИЯ ТОВАРА
     window.moveProduct = async function(id, direction) {
       const p = State.products.find(x => x.id === id);
       if (!p) return;
 
-      // Берем товары только из той же категории и сортируем
       let sameCatProducts = State.products.filter(x => x.category === p.category).sort((a,b) => (a.sortOrder || 0) - (b.sortOrder || 0));
       let idx = sameCatProducts.findIndex(x => x.id === id);
       let targetIdx = idx + direction;
@@ -954,11 +975,9 @@
 
       let targetP = sameCatProducts[targetIdx];
 
-      // Меняем значения sortOrder
       let tempOrder = p.sortOrder || Date.now();
       let targetOrder = targetP.sortOrder || Date.now();
 
-      // Если они одинаковые, принудительно раздвигаем
       if (tempOrder === targetOrder) {
           tempOrder = Date.now();
           targetOrder = Date.now() - 1000;
@@ -1398,7 +1417,7 @@
         if (window.AppState.currentEditingProductId) { 
           await updateDoc(doc(db, "products", window.AppState.currentEditingProductId), productData); 
         } else { 
-          productData.sortOrder = Date.now(); // Ставим в конец по умолчанию
+          productData.sortOrder = Date.now();
           await addDoc(collection(db, "products"), productData); 
         }
         alert("Сохранено!"); closeModalBtn('modal-edit-product'); await loadAllData();
@@ -1449,7 +1468,7 @@
             name, category, image: imageUrls.slice(0, 10).join(','), video: videoUrl, desc,
             package: "", specs: "", isSale: false, hidden: false, noEmoji: false,
             oldPrice: null, newPrice: null, normalPrice: price,
-            sortOrder: baseOrder + successCount // Чтобы сохранить порядок добавления
+            sortOrder: baseOrder + successCount 
           };
           
           await addDoc(collection(db, "products"), productData);
@@ -1576,34 +1595,4 @@
 
           let mediaArr = [];
           if (fileInput.files.length > 0) {
-            btn.innerText = `ЗАГРУЗКА ФАЙЛОВ (${successCount + 1}/${blocks.length})...`;
-            for (let i = 0; i < fileInput.files.length; i++) {
-              mediaArr.push(await uploadFileToCloudinary(fileInput.files[i]));
-            }
-          }
-
-          btn.innerText = `СОХРАНЕНИЕ (${successCount + 1}/${blocks.length})...`;
-          await addDoc(collection(db, "reviews"), { name, text, stars, media: mediaArr.join(','), date: dateStr, timestamp });
-          successCount++;
-        }
-        
-        alert(`Успешно добавлено отзывов: ${successCount}`); 
-        closeModalBtn('modal-bulk-review'); await loadAllData();
-      } catch (e) { 
-        alert("Ошибка при массовом добавлении: " + e.message); 
-      } finally { 
-        btn.innerText = "💾 СОХРАНИТЬ ВСЕ ОТЗЫВЫ"; btn.disabled = false; 
-      }
-    };
-
-    window.deleteMultipleReviewsFromDB = async function(ids) {
-      try {
-        await Promise.all(ids.map(id => deleteDoc(doc(db, "reviews", id))));
-        await loadAllData();
-      } catch (e) { alert("Ошибка: " + e.message); }
-    };
-
-    loadAllData();
-  </script>
-</body>
-</html>
+            btn.innerText = `ЗАГРУЗКА ФАЙЛОВ (${successCount + 1
