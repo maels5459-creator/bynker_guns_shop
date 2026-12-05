@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+м<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -161,7 +161,6 @@
 
   .bulk-review-block { background:#1e1e1e; border:1px solid var(--border); padding:14px; border-radius:12px; margin-bottom:16px; position:relative; }
   .bulk-remove-btn { position:absolute; top:10px; right:10px; background:var(--red); border:none; color:#fff; border-radius:5px; padding:4px 8px; font-size:11px; cursor:pointer; }
-  .catalog-heading { padding:0 16px 10px; font-family:'Russo One',sans-serif; font-size:16px; font-weight:800; letter-spacing:.5px; color:var(--gold); text-transform:uppercase; }
   .cat-more { display:inline-block; margin:0 16px 14px; background:transparent; border:1px solid var(--border); color:var(--blue); padding:9px 14px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; }
 </style>
 </head>
@@ -192,11 +191,12 @@
       <div class="action-btn" onclick="openModal('modal-conditions')"><span>🚚</span><div class="btn-text">Доставка по РФ,<br>самовывоз из магазина</div></div>
     </div>
 
-    <div style="padding:0 16px 12px; font-size:15px; font-weight:800;">Категории</div>
+    <!-- Измененный заголовок категорий (желтый) -->
+    <div style="padding:0 16px 12px; font-size:16px; font-weight:900; color:var(--gold); text-transform:uppercase; letter-spacing:0.5px;">КАТЕГОРИИ ТОВАРОВ</div>
     <div class="category-grid" id="category-container"></div>
 
-    <div class="catalog-heading">КАТАЛОГ ТОВАРОВ</div>
-    <div id="catalog-container"></div>
+    <!-- Убран заголовок "КАТАЛОГ ТОВАРОВ", добавлен отступ -->
+    <div id="catalog-container" style="margin-top:20px;"></div>
 
     <div class="footer-info">
       <div class="footer-title">Адрес розничного магазина:</div>
@@ -232,10 +232,8 @@
       <div class="pv-model-name" id="pv-name"></div>
       <div class="pv-price" id="pv-price"></div>
 
-      <div class="info-section" id="pv-desc-section">
-        <div class="info-title">📝 Описание</div>
-        <div id="pv-desc" style="font-size:13px; color:#ccc; line-height:1.6;"></div>
-      </div>
+      <!-- Описание выведено без заголовка, сразу под ценой -->
+      <div id="pv-desc" style="font-size:14px; color:#ccc; line-height:1.6; margin-bottom:20px; white-space:pre-line;"></div>
     </div>
     <div class="pv-sticky-bottom">
       <button class="btn-order-main" id="order-btn" onclick="orderCurrentProduct()">ЗАКАЗАТЬ</button>
@@ -526,7 +524,7 @@
       if (viewId === 'view-admin') { renderAdminProductsList(); renderAdminCategoryList(); renderAdminReviewList(); }
     }
 
-    /* ============ ГАЛЕРЕЯ: ТОЧНОЕ ПЕРЕЛИСТЫВАНИЕ ============ */
+    /* ============ ГАЛЕРЕЯ ============ */
     let mediaIndex = 0;
 
     function scrollMedia(dir) {
@@ -561,7 +559,6 @@
         counter.textContent = (mediaIndex + 1) + ' / ' + total;
       }
 
-      // пауза видео, которые не на экране
       Array.from(track.children).forEach((el, i) => {
         if (i !== mediaIndex) {
           const v = el.querySelector('video');
@@ -591,7 +588,6 @@
       }, { passive: true });
       vp._bound = true;
     }
-    /* ====================================================== */
 
     window.renderMainScreen = function() {
       const catContainer = document.getElementById('category-container');
@@ -622,14 +618,24 @@
       container.innerHTML = Object.entries(groups).map(([category, items]) => `<div class="category-group"><div class="group-title">${esc(category)}</div><div class="grid">${items.map(p => renderProductCard(p)).join('')}</div></div>`).join('');
     }
 
+    // ОБНОВЛЕННАЯ КАРТОЧКА ТОВАРА (с описанием)
     function renderProductCard(p) {
-      let priceHTML = `<div class="card-price">Цена : ${formatPrice(p.normalPrice || 0)}</div>`;
+      let priceHTML = `<div class="card-price" style="margin-bottom:6px;">Цена : ${formatPrice(p.normalPrice || 0)}</div>`;
       let saleBadge = '';
-      if (p.isSale) { priceHTML = `<div class="card-price" style="color:var(--gold);">Цена : ${formatPrice(p.newPrice)} <span class="card-old-price">${formatPrice(p.oldPrice)}</span></div>`; saleBadge = `<div class="sale-badge">АКЦИЯ</div>`; }
+      if (p.isSale) { priceHTML = `<div class="card-price" style="color:var(--gold); margin-bottom:6px;">Цена : ${formatPrice(p.newPrice)} <span class="card-old-price">${formatPrice(p.oldPrice)}</span></div>`; saleBadge = `<div class="sale-badge">АКЦИЯ</div>`; }
       
       let imgUrl = p.image ? p.image.split(',')[0] : PLACEHOLDER_IMG;
+      
+      // Берем описание, убираем дублирование названия
+      const normName = t => String(t || '').replace(/[📦\s]/gu, '').toLowerCase();
+      let descTxt = (p.desc || '').trim();
+      { const lines = descTxt.split('\n'); if (lines.length && normName(lines[0]) === normName(p.name)) { lines.shift(); descTxt = lines.join('\n').trim(); } }
+      
+      // Обрезаем для карточки, чтобы не было слишком длинно
+      let shortDesc = descTxt.split('\n')[0] || '';
+      if (shortDesc.length > 50) shortDesc = shortDesc.substring(0, 50) + '...';
 
-      return `<div class="card" onclick="openProduct('${p.id}')">${saleBadge}<img class="card-img" src="${imgUrl}" onerror="imgFallback(this)"><div class="card-body"><div class="card-title">${esc(titleOf(p))}</div>${priceHTML}<button class="btn-add" onclick="event.stopPropagation(); orderProductDirect('${p.id}')">ЗАКАЗАТЬ</button></div></div>`;
+      return `<div class="card" onclick="openProduct('${p.id}')">${saleBadge}<img class="card-img" src="${imgUrl}" onerror="imgFallback(this)"><div class="card-body"><div class="card-title" style="margin-bottom:4px;">${esc(titleOf(p))}</div>${priceHTML}${shortDesc ? `<div style="font-size:11px; color:#aaa; margin-bottom:12px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${esc(shortDesc)}</div>` : ''}<button class="btn-add" onclick="event.stopPropagation(); orderProductDirect('${p.id}')">ЗАКАЗАТЬ</button></div></div>`;
     }
 
     function filterByCategory(categoryName) {
@@ -659,7 +665,6 @@
 
       const track = document.getElementById('pv-media-track');
       track.innerHTML = mediaHTML;
-      // сброс без анимации
       mediaIndex = 0;
       track.style.transition = 'none';
       track.style.transform = 'translateX(0)';
@@ -675,18 +680,17 @@
       if (p.isSale) { priceHTML = `<div class="pv-price" style="color:var(--gold);">✅ Цена : ${formatPrice(p.newPrice)}<span style="text-decoration:line-through; font-size:16px; color:#888; margin-left:10px;">${formatPrice(p.oldPrice)}</span></div>`; }
       document.getElementById('pv-price').innerHTML = priceHTML;
 
-      const descSec = document.getElementById('pv-desc-section');
+      // Описание - убираем лишние обертки, просто выводим текст под ценой
       const normName = t => String(t || '').replace(/[📦\s]/gu, '').toLowerCase();
       let descTxt = (p.desc || '').trim();
       { const lines = descTxt.split('\n'); if (lines.length && normName(lines[0]) === normName(p.name)) { lines.shift(); descTxt = lines.join('\n').trim(); } }
       const specsList = (p.specs || '').split('\n').map(x => x.trim()).filter(Boolean);
       const pkgTxt = (p.package || '').trim();
       let descHTML = '';
-      if (descTxt) descHTML += `<div style="white-space:pre-line;">${esc(descTxt)}</div>`;
+      if (descTxt) descHTML += `<div>${esc(descTxt)}</div>`;
       if (specsList.length) descHTML += `<ul class="info-list" style="margin-top:${descTxt ? 12 : 0}px;">${specsList.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-      if (pkgTxt) descHTML += `<div style="margin-top:12px; white-space:pre-line;"><b style="color:var(--gold);">📦 Комплектация:</b> ${esc(pkgTxt)}</div>`;
+      if (pkgTxt) descHTML += `<div style="margin-top:12px;"><b style="color:var(--gold);">📦 Комплектация:</b> ${esc(pkgTxt)}</div>`;
       document.getElementById('pv-desc').innerHTML = descHTML;
-      descSec.style.display = descHTML ? 'block' : 'none';
       
       switchView('view-product');
     }
