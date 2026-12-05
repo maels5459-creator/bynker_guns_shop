@@ -67,7 +67,7 @@
   .pv-back { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; display:flex; align-items:center; gap:8px; }
   .pv-title-top { font-size:16px; font-weight:800; flex-grow:1; text-align:center; padding-right:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   
-  /* ГАЛЕРЕЯ (карусель) */
+  /* ГАЛЕРЕЯ */
   .pv-media-wrap { position:relative; width:100%; background:#000; border-bottom:1px solid var(--border); }
   .pv-media-viewport { width:100%; overflow:hidden; background:#000; }
   .pv-media-track { display:flex; transition:transform .3s ease; will-change:transform; }
@@ -215,7 +215,6 @@
       <div class="pv-title-top" id="pv-header-title"></div>
     </div>
 
-    <!-- ГАЛЕРЕЯ -->
     <div class="pv-media-wrap">
       <div class="pv-media-viewport">
         <div class="pv-media-track" id="pv-media-track"></div>
@@ -229,19 +228,16 @@
       <div class="pv-model-name" id="pv-name"></div>
       <div class="pv-price" id="pv-price"></div>
 
-      <!-- Секция ОПИСАНИЕ (скрывается, если пусто) -->
       <div class="info-section" id="pv-desc-section">
         <div class="info-title">📝 Описание</div>
         <div id="pv-desc" style="font-size:13px; color:#ccc; line-height:1.6; white-space:pre-line;"></div>
       </div>
 
-      <!-- Секция ХАРАКТЕРИСТИКИ (скрывается, если пусто) -->
       <div class="info-section" id="pv-specs-section">
         <div class="info-title">⚙️ Характеристики</div>
         <ul class="info-list" id="pv-specs"></ul>
       </div>
 
-      <!-- Секция КОМПЛЕКТАЦИЯ (скрывается, если пусто) -->
       <div class="info-section" id="pv-package-section">
         <div class="info-title">📦 Комплектация</div>
         <div id="pv-package" style="font-size:13px; color:#ccc; line-height:1.5; white-space:pre-line;"></div>
@@ -553,7 +549,6 @@
       if (viewId === 'view-admin') { renderAdminProductsList(); renderAdminCategoryList(); renderAdminReviewList(); }
     }
 
-    /* ============ ГАЛЕРЕЯ ============ */
     let mediaIndex = 0;
 
     function scrollMedia(dir) {
@@ -1099,11 +1094,14 @@
         <label style="font-size:11px; color:#aaa;">Описание</label>
         <textarea class="bulk-prod-desc admin-input" rows="2" placeholder="Описание..."></textarea>
         
-        <label class="file-input-label" style="padding:6px; font-size:11px; margin-bottom:6px;">📸 Фото (1 шт)</label>
-        <input type="file" class="bulk-prod-img admin-input" accept="image/*" style="padding:6px;">
+        <label class="file-input-label" style="padding:6px; font-size:11px; margin-bottom:6px;">📸 Фото (до 10 шт)</label>
+        <input type="file" class="bulk-prod-img admin-input" accept="image/*" multiple style="padding:6px;">
         
-        <label style="font-size:11px; color:#aaa;">Или ссылка на фото</label>
-        <input type="text" class="bulk-prod-img-url admin-input" placeholder="https://...">
+        <label style="font-size:11px; color:#aaa;">Или ссылки на фото (через запятую)</label>
+        <input type="text" class="bulk-prod-img-url admin-input" placeholder="https://..., https://...">
+
+        <label class="file-input-label" style="padding:6px; font-size:11px; margin-bottom:6px;">🎥 Видео (1 шт)</label>
+        <input type="file" class="bulk-prod-vid admin-input" accept="video/*" style="padding:6px;">
       `;
       container.appendChild(row);
       container.scrollTop = container.scrollHeight;
@@ -1239,7 +1237,7 @@
       } catch (e) { alert("Ошибка: " + e.message); } finally { btn.innerText = originalText; btn.disabled = false; }
     };
 
-    // === СОХРАНЕНИЕ МАССОВОГО ДОБАВЛЕНИЯ ТОВАРОВ ===
+    // === МАССОВОЕ СОХРАНЕНИЕ ТОВАРОВ ===
     window.saveBulkProductsToDB = async function() {
       const btn = document.getElementById('btn-save-bulk-product');
       const blocks = document.querySelectorAll('.bulk-product-block');
@@ -1254,15 +1252,29 @@
           const category = block.querySelector('.bulk-prod-cat').value;
           const price = Number(block.querySelector('.bulk-prod-price').value);
           const desc = block.querySelector('.bulk-prod-desc').value.trim();
-          const imgFile = block.querySelector('.bulk-prod-img').files[0];
-          let imgUrl = block.querySelector('.bulk-prod-img-url').value.trim();
+          
+          const imgInput = block.querySelector('.bulk-prod-img');
+          const imgUrlInput = block.querySelector('.bulk-prod-img-url').value.trim();
+          const vidInput = block.querySelector('.bulk-prod-vid');
 
           if (!name || !price) continue; // Пропускаем пустые строки
 
-          let finalImgStr = imgUrl;
-          if (imgFile) {
-            btn.innerText = `ЗАГРУЗКА ФОТО (${successCount + 1}/${blocks.length})...`;
-            finalImgStr = await uploadFileToCloudinary(imgFile);
+          // 1. Собираем ссылки на фото (из инпута + из ссылок, макс 10)
+          let imageUrls = imgUrlInput ? imgUrlInput.split(',').filter(u=>u.trim()) : [];
+          
+          if (imgInput.files.length > 0) {
+            const filesToUpload = Array.from(imgInput.files).slice(0, 10 - imageUrls.length);
+            for (let i = 0; i < filesToUpload.length; i++) {
+              btn.innerText = `ЗАГРУЗКА ФОТО (${successCount + 1}/${blocks.length})...`;
+              imageUrls.push(await uploadFileToCloudinary(filesToUpload[i]));
+            }
+          }
+
+          // 2. Загружаем видео (если есть)
+          let videoUrl = "";
+          if (vidInput.files.length > 0) {
+            btn.innerText = `ЗАГРУЗКА ВИДЕО (${successCount + 1}/${blocks.length})...`;
+            videoUrl = await uploadFileToCloudinary(vidInput.files[0]);
           }
 
           btn.innerText = `СОХРАНЕНИЕ (${successCount + 1}/${blocks.length})...`;
@@ -1270,8 +1282,8 @@
           const productData = {
             name,
             category,
-            image: finalImgStr,
-            video: "",
+            image: imageUrls.slice(0, 10).join(','),
+            video: videoUrl,
             desc,
             package: "",
             specs: "",
