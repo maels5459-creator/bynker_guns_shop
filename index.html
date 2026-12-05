@@ -67,18 +67,20 @@
   .pv-back { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; display:flex; align-items:center; gap:8px; }
   .pv-title-top { font-size:16px; font-weight:800; flex-grow:1; text-align:center; padding-right:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   
-  /* ГАЛЕРЕЯ СО СТРЕЛКАМИ */
+  /* ===== ГАЛЕРЕЯ (карусель через translateX) ===== */
   .pv-media-wrap { position:relative; width:100%; background:#000; border-bottom:1px solid var(--border); }
-  .pv-media-container { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; width:100%; scrollbar-width:none; scroll-behavior:smooth; }
-  .pv-media-container::-webkit-scrollbar { display:none; }
-  .pv-media-container video, .pv-media-container img { min-width:100%; display:block; object-fit:contain; max-height:500px; background:#000; scroll-snap-align:start; flex-shrink:0; }
-  .pv-media-arrow { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.25); color:#fff; font-size:30px; line-height:1; padding-bottom:4px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:6; backdrop-filter:blur(4px); transition:opacity .2s, transform .15s; }
+  .pv-media-viewport { width:100%; overflow:hidden; background:#000; }
+  .pv-media-track { display:flex; transition:transform .3s ease; will-change:transform; }
+  .pv-media-slide { min-width:100%; width:100%; flex-shrink:0; display:flex; align-items:center; justify-content:center; background:#000; }
+  .pv-media-slide img, .pv-media-slide video { max-width:100%; max-height:70vh; width:auto; height:auto; object-fit:contain; display:block; }
+
+  .pv-media-arrow { position:absolute; top:50%; transform:translateY(-50%); width:46px; height:46px; border-radius:50%; background:rgba(0,0,0,.55); border:1px solid rgba(255,255,255,.35); color:#fff; font-size:32px; line-height:1; padding-bottom:5px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:6; backdrop-filter:blur(6px); transition:opacity .2s, transform .15s; user-select:none; }
   .pv-media-arrow.left { left:10px; }
   .pv-media-arrow.right { right:10px; }
   .pv-media-arrow:active { transform:translateY(-50%) scale(.9); }
   .pv-media-arrow.hidden { display:none; }
-  .pv-media-arrow.disabled { opacity:.3; pointer-events:none; }
-  .pv-media-counter { position:absolute; bottom:10px; right:12px; background:rgba(0,0,0,.65); color:#fff; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:700; z-index:6; display:none; letter-spacing:.5px; }
+  .pv-media-arrow.disabled { opacity:.25; pointer-events:none; }
+  .pv-media-counter { position:absolute; bottom:10px; right:12px; background:rgba(0,0,0,.7); color:#fff; padding:4px 10px; border-radius:12px; font-size:12px; font-weight:700; z-index:6; display:none; letter-spacing:.5px; }
 
   .pv-content { padding:16px; padding-bottom:100px; }
   .pv-model-name { font-size:22px; font-weight:900; margin-bottom:16px; line-height:1.2; }
@@ -216,9 +218,11 @@
       <div class="pv-title-top" id="pv-header-title"></div>
     </div>
 
-    <!-- ГАЛЕРЕЯ СО СТРЕЛКАМИ -->
+    <!-- ГАЛЕРЕЯ: карусель через translateX -->
     <div class="pv-media-wrap">
-      <div class="pv-media-container" id="pv-media-container"></div>
+      <div class="pv-media-viewport">
+        <div class="pv-media-track" id="pv-media-track"></div>
+      </div>
       <button class="pv-media-arrow left hidden" id="pv-arrow-prev" onclick="scrollMedia(-1)" aria-label="Предыдущее фото">‹</button>
       <button class="pv-media-arrow right hidden" id="pv-arrow-next" onclick="scrollMedia(1)" aria-label="Следующее фото">›</button>
       <div class="pv-media-counter" id="pv-media-counter"></div>
@@ -512,7 +516,7 @@
     function closeModal(e, id) { if (e.target.id === id) closeModalBtn(id); }
 
     function switchView(viewId) {
-      document.querySelectorAll('#pv-media-container video').forEach(v => v.pause());
+      document.querySelectorAll('#pv-media-track video').forEach(v => v.pause());
       document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
       document.getElementById(viewId).classList.add('active');
       if (viewId === 'view-main' && State.lastScrollPosition > 0) { setTimeout(() => window.scrollTo(0, State.lastScrollPosition), 0); } else { window.scrollTo(0, 0); }
@@ -522,56 +526,72 @@
       if (viewId === 'view-admin') { renderAdminProductsList(); renderAdminCategoryList(); renderAdminReviewList(); }
     }
 
-    /* ---------- НАВИГАЦИЯ ПО ФОТО В КАРТОЧКЕ ---------- */
+    /* ============ ГАЛЕРЕЯ: ТОЧНОЕ ПЕРЕЛИСТЫВАНИЕ ============ */
+    let mediaIndex = 0;
+
     function scrollMedia(dir) {
-      const c = document.getElementById('pv-media-container');
-      if (!c) return;
-      const w = c.clientWidth;
-      const total = c.children.length;
+      const track = document.getElementById('pv-media-track');
+      if (!track) return;
+      const total = track.children.length;
       if (total <= 1) return;
-      let idx = Math.round(c.scrollLeft / w);
-      idx = Math.max(0, Math.min(total - 1, idx + dir));
-      c.scrollTo({ left: idx * w, behavior: 'smooth' });
-      // обновим состояние сразу, а потом ещё раз после скролла
-      setTimeout(updateMediaNav, 50);
-      setTimeout(updateMediaNav, 350);
+      mediaIndex = Math.max(0, Math.min(total - 1, mediaIndex + dir));
+      applyMediaIndex();
     }
 
-    function updateMediaNav() {
-      const c = document.getElementById('pv-media-container');
+    function applyMediaIndex() {
+      const track = document.getElementById('pv-media-track');
+      if (!track) return;
+      const total = track.children.length;
+      track.style.transform = 'translateX(-' + (mediaIndex * 100) + '%)';
+
       const prev = document.getElementById('pv-arrow-prev');
       const next = document.getElementById('pv-arrow-next');
       const counter = document.getElementById('pv-media-counter');
-      if (!c || !prev || !next || !counter) return;
 
-      const total = c.children.length;
       if (total <= 1) {
         prev.classList.add('hidden');
         next.classList.add('hidden');
         counter.style.display = 'none';
-        return;
+      } else {
+        prev.classList.remove('hidden');
+        next.classList.remove('hidden');
+        counter.style.display = 'block';
+        prev.classList.toggle('disabled', mediaIndex === 0);
+        next.classList.toggle('disabled', mediaIndex === total - 1);
+        counter.textContent = (mediaIndex + 1) + ' / ' + total;
       }
-      prev.classList.remove('hidden');
-      next.classList.remove('hidden');
 
-      const w = c.clientWidth || 1;
-      const idx = Math.min(total - 1, Math.max(0, Math.round(c.scrollLeft / w)));
-
-      prev.classList.toggle('disabled', idx === 0);
-      next.classList.toggle('disabled', idx === total - 1);
-
-      counter.textContent = (idx + 1) + ' / ' + total;
-      counter.style.display = 'block';
+      // пауза видео, которые не на экране
+      Array.from(track.children).forEach((el, i) => {
+        if (i !== mediaIndex) {
+          const v = el.querySelector('video');
+          if (v) v.pause();
+        }
+      });
     }
 
     function bindMediaGallery() {
-      const c = document.getElementById('pv-media-container');
-      if (!c || c._bound) return;
-      c.addEventListener('scroll', () => { window.requestAnimationFrame(updateMediaNav); }, { passive: true });
-      window.addEventListener('resize', updateMediaNav);
-      c._bound = true;
+      const vp = document.querySelector('.pv-media-viewport');
+      if (!vp || vp._bound) return;
+      let x0 = null, y0 = null;
+      vp.addEventListener('touchstart', e => {
+        if (e.touches.length !== 1) return;
+        x0 = e.touches[0].clientX;
+        y0 = e.touches[0].clientY;
+      }, { passive: true });
+      vp.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const t = e.changedTouches[0];
+        const dx = t.clientX - x0;
+        const dy = t.clientY - y0;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) {
+          scrollMedia(dx < 0 ? 1 : -1);
+        }
+        x0 = y0 = null;
+      }, { passive: true });
+      vp._bound = true;
     }
-    /* --------------------------------------------------- */
+    /* ====================================================== */
 
     window.renderMainScreen = function() {
       const catContainer = document.getElementById('category-container');
@@ -624,24 +644,29 @@
       const p = State.products.find(x => x.id === id); if (!p) return;
       State.currentProductId = id;
       
+      // сборка слайдов
       let mediaHTML = '';
-      if (p.video) mediaHTML += `<video src="${p.video}" controls playsinline></video>`;
+      if (p.video) mediaHTML += `<div class="pv-media-slide"><video src="${p.video}" controls playsinline></video></div>`;
       
-      let imgUrls = p.image ? p.image.split(',').filter(u=>u.trim()) : [];
+      let imgUrls = p.image ? p.image.split(',').filter(u => u.trim()) : [];
       if (imgUrls.length > 0) {
         imgUrls.forEach(url => {
-          mediaHTML += `<img src="${url}" onerror="imgFallback(this)">`;
+          mediaHTML += `<div class="pv-media-slide"><img src="${url}" onerror="imgFallback(this)"></div>`;
         });
       } else if (!p.video) {
-        mediaHTML = `<img src="${PLACEHOLDER_IMG}">`;
+        mediaHTML = `<div class="pv-media-slide"><img src="${PLACEHOLDER_IMG}"></div>`;
       }
 
-      const mediaC = document.getElementById('pv-media-container');
-      mediaC.innerHTML = mediaHTML;
-      mediaC.scrollLeft = 0;
+      const track = document.getElementById('pv-media-track');
+      track.innerHTML = mediaHTML;
+      // сброс без анимации
+      mediaIndex = 0;
+      track.style.transition = 'none';
+      track.style.transform = 'translateX(0)';
+      requestAnimationFrame(() => { track.style.transition = 'transform .3s ease'; });
+
       bindMediaGallery();
-      // пересчёт после отрисовки
-      setTimeout(updateMediaNav, 60);
+      applyMediaIndex();
 
       document.getElementById('pv-header-title').innerText = '';
       document.getElementById('pv-name').innerText = titleOf(p);
