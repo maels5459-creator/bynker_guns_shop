@@ -50,24 +50,23 @@
   .category-group { margin-bottom:24px; }
   .group-title { padding:0 16px 12px; font-size:14px; font-weight:800; color:#fff; text-transform:uppercase; border-bottom:1px solid var(--border); margin-bottom:12px; display:flex; justify-content:space-between; align-items:flex-end; }
   .group-title span { font-size:11px; color:var(--text-muted); text-transform:none; font-weight:400; }
-  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 16px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 16px; align-items: stretch; }
   
-  .card { background:var(--panel); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; border:1px solid var(--border); cursor:pointer; transition:transform .2s; position:relative; }
+  .card { background:var(--panel); border-radius:12px; overflow:hidden; display:flex; flex-direction:column; border:1px solid var(--border); cursor:pointer; transition:transform .2s; position:relative; height: 100%; }
   .card:active { transform:scale(.98); }
   .card-img { width:100%; aspect-ratio:16/11; background:#111; object-fit:cover; }
   .card-body { padding:10px 12px; display:flex; flex-direction:column; flex-grow:1; }
-  .card-title { font-size:12px; font-weight:700; margin-bottom:6px; line-height:1.3; flex-grow:1; }
+  .card-title { font-size:12px; font-weight:700; margin-bottom:6px; line-height:1.3; }
   
   .card-price { font-size:14px; font-weight:800; color:var(--gold); margin-bottom:10px; }
   .card-old-price { font-size:11px; text-decoration:line-through; color:var(--text-muted); margin-left:5px; font-weight:400; }
-  .btn-add { width:100%; background:transparent; border:1px solid var(--blue); color:var(--blue); border-radius:8px; padding:8px; font-size:11px; font-weight:800; cursor:pointer; }
+  .btn-add { width:100%; background:transparent; border:1px solid var(--blue); color:var(--blue); border-radius:8px; padding:8px; font-size:11px; font-weight:800; cursor:pointer; margin-top:auto; }
   .sale-badge { position:absolute; top:8px; right:8px; background:var(--red); color:#fff; font-size:10px; font-weight:900; padding:2px 6px; border-radius:4px; z-index:2; text-transform:uppercase; }
 
   .pv-header { display:flex; justify-content:space-between; align-items:center; padding:16px; background:rgba(10,10,10,.9); position:sticky; top:0; z-index:10; }
   .pv-back { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; display:flex; align-items:center; gap:8px; }
   .pv-title-top { font-size:16px; font-weight:800; flex-grow:1; text-align:center; padding-right:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   
-  /* ГАЛЕРЕЯ */
   .pv-media-wrap { position:relative; width:100%; background:#000; border-bottom:1px solid var(--border); }
   .pv-media-viewport { width:100%; overflow:hidden; background:#000; }
   .pv-media-track { display:flex; transition:transform .3s ease; will-change:transform; }
@@ -141,14 +140,17 @@
   .admin-btn.bulk-add-btn { background:#8b5cf6; color:#fff; margin-bottom:10px; }
   .admin-btn.sec-btn { background:#333; color:#fff; border:1px solid #444; }
   
-  .admin-list-item { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; }
-  .admin-list-left { display:flex; align-items:center; gap:10px; flex-grow:1; overflow:hidden; }
-  .admin-checkbox { width:22px; height:22px; accent-color:var(--blue); cursor:pointer; flex-shrink:0; }
-  .admin-list-title { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .admin-list-actions { display:flex; gap:8px; flex-shrink:0; }
-  .admin-action-btn { background:#333; border:none; color:#fff; padding:6px 10px; border-radius:6px; font-size:11px; cursor:pointer; }
-  .admin-action-btn.edit { background:var(--blue); }
-  .admin-action-btn.delete { background:var(--red); }
+  /* ОБНОВЛЕННЫЙ СПИСОК ТОВАРОВ В АДМИНКЕ */
+  .admin-list-item { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
+  .admin-list-img { width:60px; height:60px; border-radius:6px; object-fit:cover; background:#111; flex-shrink:0; }
+  .admin-list-info { flex-grow:1; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
+  .admin-list-title { font-size:13px; font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:2px; }
+  .admin-list-price { font-size:12px; font-weight:800; color:var(--gold); margin-bottom:2px; }
+  .admin-list-desc { font-size:11px; color:#888; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .admin-list-actions { display:flex; flex-direction:column; gap:4px; flex-shrink:0; align-items:center; }
+  .admin-sort-btn { background:#333; border:none; color:#fff; padding:4px 8px; border-radius:4px; font-size:12px; cursor:pointer; line-height:1; width:100%; text-align:center; }
+  .admin-sort-btn:disabled { opacity:0.3; cursor:not-allowed; }
+  .admin-sort-btn.edit { background:var(--blue); margin-top:2px; font-size:10px; padding:5px 8px; }
   
   .admin-toggle-label { display:flex; align-items:center; gap:8px; font-size:13px; color:#ccc; margin-bottom:12px; cursor:pointer; }
   .admin-toggle-label input { width:18px; height:18px; accent-color:var(--gold); cursor:pointer; }
@@ -162,6 +164,17 @@
   .bulk-review-block { background:#1e1e1e; border:1px solid var(--border); padding:14px; border-radius:12px; margin-bottom:16px; position:relative; }
   .bulk-remove-btn { position:absolute; top:10px; right:10px; background:var(--red); border:none; color:#fff; border-radius:5px; padding:4px 8px; font-size:11px; cursor:pointer; }
   .cat-more { display:inline-block; margin:0 16px 14px; background:transparent; border:1px solid var(--border); color:var(--blue); padding:9px 14px; border-radius:10px; font-size:12px; font-weight:800; cursor:pointer; }
+
+  .image-previews-container { display:flex; overflow-x:auto; gap:10px; margin-bottom:12px; padding-bottom:8px; scrollbar-width:thin; }
+  .image-previews-container::-webkit-scrollbar { height:6px; }
+  .image-previews-container::-webkit-scrollbar-thumb { background:#444; border-radius:3px; }
+  .preview-item { width:80px; flex-shrink:0; position:relative; display:flex; flex-direction:column; align-items:center; }
+  .preview-img { width:80px; height:80px; object-fit:cover; border-radius:8px; border:2px solid var(--border); background:#111; }
+  .preview-img.main { border-color:var(--gold); }
+  .preview-actions { display:flex; justify-content:space-between; width:100%; margin-top:4px; gap:4px; }
+  .preview-btn { background:#333; border:none; color:#fff; border-radius:4px; cursor:pointer; flex:1; font-size:14px; padding:4px 0; display:flex; justify-content:center; align-items:center; line-height:1; }
+  .preview-btn.delete { background:var(--red); }
+  .preview-badge { position:absolute; top:4px; left:4px; background:var(--gold); color:#000; font-size:9px; font-weight:900; padding:2px 4px; border-radius:4px; z-index:2; }
 </style>
 </head>
 <body>
@@ -379,10 +392,16 @@
       <div style="font-size:11px; color:#888; margin-bottom:10px;">Или вставь ссылку на видео:</div>
       <input type="text" id="edit-video-url" class="admin-input" placeholder="https://...mp4">
 
-      <label class="file-input-label">📸 Загрузить фото товара (можно несколько)</label>
-      <input type="file" id="edit-product-image-file" class="admin-input" accept="image/*" multiple style="padding:8px;">
-      <div style="font-size:11px; color:#888; margin-bottom:10px;">Или вставь ссылки на фото (через запятую):</div>
-      <input type="text" id="edit-image" class="admin-input" placeholder="https://..., https://...">
+      <label class="file-input-label">📸 Загрузить фото товара (до 10 шт)</label>
+      <input type="file" id="edit-product-image-file" class="admin-input" accept="image/*" multiple style="padding:8px;" onchange="handleEditImagesSelected(event)">
+      
+      <div id="edit-image-previews" class="image-previews-container"></div>
+
+      <div style="font-size:11px; color:#888; margin-bottom:10px;">Или добавь фото по ссылке:</div>
+      <div style="display:flex; gap:8px; margin-bottom:12px;">
+        <input type="text" id="edit-image-url" class="admin-input" placeholder="https://..." style="margin-bottom:0;">
+        <button class="admin-action-btn" onclick="addEditImageUrl()" style="padding:0 12px; font-size:18px;">+</button>
+      </div>
 
       <textarea id="edit-desc" class="admin-input" rows="2" placeholder="Краткое описание (если пусто, скроется)"></textarea>
       <textarea id="edit-package" class="admin-input" rows="2" placeholder="Комплектация (если пусто, скроется)"></textarea>
@@ -409,7 +428,7 @@
   <div class="modal-overlay" id="modal-bulk-product" onclick="closeModal(event, 'modal-bulk-product')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
-        <div class="modal-title">📦 Массовое добавление товаров</div>
+        <div class="modal-title">📦 Массовое добавление</div>
         <button class="modal-close" onclick="closeModalBtn('modal-bulk-product')">✕</button>
       </div>
       
@@ -504,6 +523,7 @@
       lastScrollPosition: 0
     };
     const State = window.AppState;
+    let tempEditImages = [];
 
     const titleOf = p => (p.noEmoji || /^\s*📦/.test(p.name || '')) ? (p.name || '') : '📦 ' + (p.name || '');
     const PLACEHOLDER_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect fill='#151515' width='400' height='300'/><text x='50%' y='50%' fill='#fbbf24' font-family='sans-serif' font-size='24' font-weight='bold' letter-spacing='4' text-anchor='middle' dy='.3em'>БУНКЕР</text></svg>");
@@ -630,7 +650,8 @@
       
       const groups = {};
       sortCategoriesList(State.categories).forEach(cat => {
-        const items = visibleProducts.filter(p => p.category === cat.name);
+        // СОРТИРОВКА ТОВАРОВ ПО sortOrder
+        const items = visibleProducts.filter(p => p.category === cat.name).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
         if (items.length > 0) groups[cat.name] = items;
       });
       
@@ -656,12 +677,12 @@
       let shortDesc = descTxt.split('\n')[0] || '';
       if (shortDesc.length > 50) shortDesc = shortDesc.substring(0, 50) + '...';
 
-      return `<div class="card" onclick="openProduct('${p.id}')">${saleBadge}<img class="card-img" src="${imgUrl}" onerror="imgFallback(this)"><div class="card-body"><div class="card-title" style="margin-bottom:4px;">${esc(titleOf(p))}</div>${priceHTML}${shortDesc ? `<div style="font-size:11px; color:#aaa; margin-bottom:12px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${esc(shortDesc)}</div>` : ''}<button class="btn-add" onclick="event.stopPropagation(); orderProductDirect('${p.id}')">ЗАКАЗАТЬ</button></div></div>`;
+      return `<div class="card" onclick="openProduct('${p.id}')">${saleBadge}<img class="card-img" src="${imgUrl}" onerror="imgFallback(this)"><div class="card-body"><div style="flex-grow:1;"><div class="card-title" style="margin-bottom:4px;">${esc(titleOf(p))}</div>${priceHTML}${shortDesc ? `<div style="font-size:11px; color:#aaa; margin-bottom:12px; line-height:1.4; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden;">${esc(shortDesc)}</div>` : ''}</div><button class="btn-add" onclick="event.stopPropagation(); orderProductDirect('${p.id}')">ЗАКАЗАТЬ</button></div></div>`;
     }
 
     function filterByCategory(categoryName) {
       const container = document.getElementById('catalog-container');
-      const filtered = State.products.filter(p => p.category === categoryName && !p.hidden);
+      const filtered = State.products.filter(p => p.category === categoryName && !p.hidden).sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
       container.innerHTML = `<button class="cat-more" onclick="renderGroupedCatalog()">← Показать весь каталог</button><div class="category-group"><div class="group-title">${esc(categoryName)}</div><div class="grid">${filtered.map(p => renderProductCard(p)).join('')}</div></div>`;
       window.scrollTo({ top: document.getElementById('catalog-container').offsetTop - 20, behavior: 'smooth' });
     }
@@ -870,44 +891,110 @@
       if (window.deleteMultipleProductsFromDB) window.deleteMultipleProductsFromDB(State.selectedProducts);
     }
 
+    // ОБНОВЛЕННЫЙ СПИСОК ТОВАРОВ В АДМИНКЕ (с фото, описанием и сортировкой)
     function renderAdminProductsList() {
-      const list = document.getElementById('admin-product-list'); const query = document.getElementById('admin-product-search').value.toLowerCase();
-      let filtered = State.products; if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
-      if (filtered.length === 0) { list.innerHTML = '<div style="color:#888; font-size:13px;">Ничего не найдено</div>'; return; }
+      const list = document.getElementById('admin-product-list'); 
+      const query = document.getElementById('admin-product-search').value.toLowerCase();
+      
+      // Берем все товары, сортируем по sortOrder
+      let filtered = [...State.products].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+      
+      if (query) filtered = filtered.filter(p => p.name.toLowerCase().includes(query));
+      
+      if (filtered.length === 0) { 
+        list.innerHTML = '<div style="color:#888; font-size:13px;">Ничего не найдено</div>'; 
+        return; 
+      }
       
       document.getElementById('select-all-products').checked = State.selectedProducts.length === State.products.length && State.products.length > 0;
 
-      list.innerHTML = filtered.map(p => { 
+      list.innerHTML = filtered.map((p, index) => { 
         let status = p.hidden ? '(Скрыт)' : (p.isSale ? '(Акция)' : ''); 
         const isChecked = State.selectedProducts.includes(p.id) ? 'checked' : '';
+        
+        let imgUrl = p.image ? p.image.split(',')[0] : PLACEHOLDER_IMG;
+        
+        // Берем краткое описание
+        const normName = t => String(t || '').replace(/[📦\s]/gu, '').toLowerCase();
+        let descTxt = (p.desc || '').trim();
+        { const lines = descTxt.split('\n'); if (lines.length && normName(lines[0]) === normName(p.name)) { lines.shift(); descTxt = lines.join('\n').trim(); } }
+        let shortDesc = descTxt.split('\n')[0] || '';
+        if (shortDesc.length > 40) shortDesc = shortDesc.substring(0, 40) + '...';
+
         return `<div class="admin-list-item">
-          <div class="admin-list-left">
-            <input type="checkbox" class="admin-checkbox" ${isChecked} onchange="toggleProductSelection('${p.id}')">
-            <div style="overflow:hidden;">
-              <div class="admin-list-title">${esc(titleOf(p))}</div>
-              <div style="font-size:11px; color:#888;">${p.category} ${status}</div>
-            </div>
+          <input type="checkbox" class="admin-checkbox" ${isChecked} onchange="toggleProductSelection('${p.id}')">
+          <img src="${imgUrl}" class="admin-list-img" onerror="imgFallback(this)">
+          
+          <div class="admin-list-info">
+            <div class="admin-list-title">${esc(titleOf(p))}</div>
+            <div class="admin-list-price">${p.isSale ? formatPrice(p.newPrice) : formatPrice(p.normalPrice)}</div>
+            <div class="admin-list-desc">${esc(shortDesc) || 'Без описания'} ${status}</div>
           </div>
+          
           <div class="admin-list-actions">
-            <button class="admin-action-btn edit" onclick="openEditProduct('${p.id}')">Ред.</button>
+            <button class="admin-sort-btn" onclick="moveProduct('${p.id}', -1)" ${index === 0 ? 'disabled' : ''}>⬆️</button>
+            <button class="admin-sort-btn" onclick="moveProduct('${p.id}', 1)" ${index === filtered.length - 1 ? 'disabled' : ''}>⬇️</button>
+            <button class="admin-sort-btn edit" onclick="openEditProduct('${p.id}')">Ред.</button>
           </div>
         </div>`; 
       }).join('');
     }
 
+    // ФУНКЦИЯ ПЕРЕМЕЩЕНИЯ ТОВАРА
+    window.moveProduct = async function(id, direction) {
+      const p = State.products.find(x => x.id === id);
+      if (!p) return;
+
+      // Берем товары только из той же категории и сортируем
+      let sameCatProducts = State.products.filter(x => x.category === p.category).sort((a,b) => (a.sortOrder || 0) - (b.sortOrder || 0));
+      let idx = sameCatProducts.findIndex(x => x.id === id);
+      let targetIdx = idx + direction;
+
+      if (targetIdx < 0 || targetIdx >= sameCatProducts.length) return;
+
+      let targetP = sameCatProducts[targetIdx];
+
+      // Меняем значения sortOrder
+      let tempOrder = p.sortOrder || Date.now();
+      let targetOrder = targetP.sortOrder || Date.now();
+
+      // Если они одинаковые, принудительно раздвигаем
+      if (tempOrder === targetOrder) {
+          tempOrder = Date.now();
+          targetOrder = Date.now() - 1000;
+      }
+
+      if (window.swapProductOrders) {
+        await window.swapProductOrders(p.id, tempOrder, targetP.id, targetOrder);
+      }
+    };
+
     function openEditProduct(id) {
       State.currentEditingProductId = id; const isEdit = id !== null;
       document.getElementById('edit-modal-title').innerText = isEdit ? "Редактировать товар" : "Новый товар"; document.getElementById('edit-delete-btn').style.display = isEdit ? 'block' : 'none';
-      const catSelect = document.getElementById('edit-category'); catSelect.innerHTML = State.categories.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+      
+      const catSelect = document.getElementById('edit-category'); 
+      catSelect.innerHTML = State.categories.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+      
+      tempEditImages = [];
       document.getElementById('edit-product-image-file').value = '';
-      { const _pe = isEdit ? State.products.find(x => x.id === id) : null; document.getElementById('edit-no-emoji').checked = !!(_pe && _pe.noEmoji); }
       document.getElementById('edit-product-video-file').value = '';
+      document.getElementById('edit-image-url').value = '';
+      
+      const _pe = isEdit ? State.products.find(x => x.id === id) : null;
+      document.getElementById('edit-no-emoji').checked = !!(_pe && _pe.noEmoji);
       
       if (isEdit) {
         const p = State.products.find(x => x.id === id);
         document.getElementById('edit-name').value = p.name; 
         catSelect.value = p.category; 
-        document.getElementById('edit-image').value = p.image || ''; 
+        
+        if (p.image) {
+          p.image.split(',').filter(u => u.trim()).forEach(url => {
+            tempEditImages.push({ url: url.trim(), file: null });
+          });
+        }
+
         document.getElementById('edit-video-url').value = p.video || ''; 
         document.getElementById('edit-desc').value = p.desc || ''; 
         document.getElementById('edit-package').value = p.package || ''; 
@@ -918,10 +1005,89 @@
         document.getElementById('edit-normal-price').value = p.normalPrice || ''; 
         document.getElementById('edit-hidden').checked = p.hidden || false;
       } else {
-        document.getElementById('edit-name').value = ''; document.getElementById('edit-image').value = ''; document.getElementById('edit-video-url').value = ''; document.getElementById('edit-desc').value = ''; document.getElementById('edit-package').value = ''; document.getElementById('edit-specs').value = '';
-        document.getElementById('edit-is-sale').checked = false; document.getElementById('edit-old-price').value = ''; document.getElementById('edit-new-price').value = ''; document.getElementById('edit-normal-price').value = ''; document.getElementById('edit-hidden').checked = false;
+        document.getElementById('edit-name').value = ''; 
+        document.getElementById('edit-video-url').value = ''; 
+        document.getElementById('edit-desc').value = ''; 
+        document.getElementById('edit-package').value = ''; 
+        document.getElementById('edit-specs').value = '';
+        document.getElementById('edit-is-sale').checked = false; 
+        document.getElementById('edit-old-price').value = ''; 
+        document.getElementById('edit-new-price').value = ''; 
+        document.getElementById('edit-normal-price').value = ''; 
+        document.getElementById('edit-hidden').checked = false;
       }
-      toggleSaleInputs(); openModal('modal-edit-product');
+      
+      renderEditImagePreviews(); 
+      toggleSaleInputs(); 
+      openModal('modal-edit-product');
+    }
+
+    function renderEditImagePreviews() {
+      const container = document.getElementById('edit-image-previews');
+      if (tempEditImages.length === 0) {
+        container.innerHTML = '<div style="font-size:12px; color:#666; padding:10px; width:100%; text-align:center; border:1px dashed #333; border-radius:8px;">Нет фото</div>';
+        return;
+      }
+      
+      container.innerHTML = tempEditImages.map((img, i) => `
+        <div class="preview-item">
+          ${i === 0 ? '<div class="preview-badge">Главное</div>' : ''}
+          <img src="${img.url}" class="preview-img ${i === 0 ? 'main' : ''}">
+          <div class="preview-actions">
+            <button class="preview-btn" onclick="moveEditImage(${i}, -1)" ${i === 0 ? 'disabled style="opacity:.3"' : ''}>←</button>
+            <button class="preview-btn delete" onclick="removeEditImage(${i})">✕</button>
+            <button class="preview-btn" onclick="moveEditImage(${i}, 1)" ${i === tempEditImages.length - 1 ? 'disabled style="opacity:.3"' : ''}>→</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function moveEditImage(index, dir) {
+      const newIndex = index + dir;
+      if (newIndex < 0 || newIndex >= tempEditImages.length) return;
+      const item = tempEditImages.splice(index, 1)[0];
+      tempEditImages.splice(newIndex, 0, item);
+      renderEditImagePreviews();
+    }
+
+    function removeEditImage(index) {
+      tempEditImages.splice(index, 1);
+      renderEditImagePreviews();
+    }
+
+    function handleEditImagesSelected(event) {
+      const files = event.target.files;
+      if (!files.length) return;
+      
+      if (tempEditImages.length + files.length > 10) {
+        alert("Максимум 10 фото!");
+        return;
+      }
+
+      for (let i = 0; i < files.length; i++) {
+        const file = files[i];
+        const url = URL.createObjectURL(file);
+        tempEditImages.push({ url, file });
+      }
+      event.target.value = '';
+      renderEditImagePreviews();
+    }
+
+    function addEditImageUrl() {
+      const input = document.getElementById('edit-image-url');
+      const val = input.value.trim();
+      if (!val) return;
+      
+      if (tempEditImages.length >= 10) {
+        alert("Максимум 10 фото!");
+        return;
+      }
+
+      if (!tempEditImages.some(img => img.url === val)) {
+        tempEditImages.push({ url: val, file: null });
+      }
+      input.value = '';
+      renderEditImagePreviews();
     }
 
     function toggleSaleInputs() { const isSale = document.getElementById('edit-is-sale').checked; document.getElementById('sale-inputs').style.display = isSale ? 'block' : 'none'; document.getElementById('edit-normal-price').style.display = isSale ? 'none' : 'block'; }
@@ -1065,7 +1231,6 @@
       container.scrollTop = container.scrollHeight;
     }
 
-    // === МАССОВОЕ ДОБАВЛЕНИЕ ТОВАРОВ ===
     function openBulkProducts() {
       document.getElementById('bulk-product-container').innerHTML = '';
       addBulkProductRow();
@@ -1188,14 +1353,11 @@
       const btn = document.getElementById('btn-save-product'); const originalText = btn.innerText;
       const name = document.getElementById('edit-name').value.trim(); const category = document.getElementById('edit-category').value;
       let video = document.getElementById('edit-video-url').value.trim();
-      let imageUrlInput = document.getElementById('edit-image').value.trim();
-      
       const desc = document.getElementById('edit-desc').value.trim();
       const packageStr = document.getElementById('edit-package').value.trim(); const specs = document.getElementById('edit-specs').value.trim();
       const isSale = document.getElementById('edit-is-sale').checked; const oldPrice = document.getElementById('edit-old-price').value;
       const newPrice = document.getElementById('edit-new-price').value; const normalPrice = document.getElementById('edit-normal-price').value;
       const hidden = document.getElementById('edit-hidden').checked; 
-      const fileInputImg = document.getElementById('edit-product-image-file');
       const fileInputVid = document.getElementById('edit-product-video-file');
 
       if (!name || !category) return alert("Заполните название и категорию!");
@@ -1205,20 +1367,22 @@
       try {
         if (fileInputVid.files.length > 0) { btn.innerText = "ЗАГРУЗКА ВИДЕО..."; video = await uploadFileToCloudinary(fileInputVid.files[0]); }
         
-        let imageUrls = imageUrlInput ? imageUrlInput.split(',').filter(u=>u.trim()) : [];
-        
-        if (fileInputImg.files.length > 0) {
-          btn.innerText = "ЗАГРУЗКА ФОТО...";
-          for (let i = 0; i < fileInputImg.files.length; i++) {
-             const url = await uploadFileToCloudinary(fileInputImg.files[i]);
-             imageUrls.push(url);
+        let finalImageUrls = [];
+        for (let i = 0; i < tempEditImages.length; i++) {
+          const item = tempEditImages[i];
+          if (item.file) {
+            btn.innerText = `ЗАГРУЗКА ФОТО (${i + 1}/${tempEditImages.length})...`;
+            const url = await uploadFileToCloudinary(item.file);
+            finalImageUrls.push(url);
+          } else {
+            finalImageUrls.push(item.url);
           }
         }
         
         const productData = { 
             name, 
             category, 
-            image: imageUrls.join(','), 
+            image: finalImageUrls.join(','), 
             video, 
             desc, 
             package: packageStr, 
@@ -1231,13 +1395,16 @@
             normalPrice: isSale ? null : Number(normalPrice) 
         };
         
-        if (window.AppState.currentEditingProductId) { await updateDoc(doc(db, "products", window.AppState.currentEditingProductId), productData); } 
-        else { await addDoc(collection(db, "products"), productData); }
+        if (window.AppState.currentEditingProductId) { 
+          await updateDoc(doc(db, "products", window.AppState.currentEditingProductId), productData); 
+        } else { 
+          productData.sortOrder = Date.now(); // Ставим в конец по умолчанию
+          await addDoc(collection(db, "products"), productData); 
+        }
         alert("Сохранено!"); closeModalBtn('modal-edit-product'); await loadAllData();
       } catch (e) { alert("Ошибка: " + e.message); } finally { btn.innerText = originalText; btn.disabled = false; }
     };
 
-    // === МАССОВОЕ СОХРАНЕНИЕ ТОВАРОВ ===
     window.saveBulkProductsToDB = async function() {
       const btn = document.getElementById('btn-save-bulk-product');
       const blocks = document.querySelectorAll('.bulk-product-block');
@@ -1245,6 +1412,7 @@
 
       btn.innerText = "СОХРАНЕНИЕ..."; btn.disabled = true;
       let successCount = 0;
+      let baseOrder = Date.now();
 
       try {
         for (let block of blocks) {
@@ -1257,9 +1425,8 @@
           const imgUrlInput = block.querySelector('.bulk-prod-img-url').value.trim();
           const vidInput = block.querySelector('.bulk-prod-vid');
 
-          if (!name || !price) continue; // Пропускаем пустые строки
+          if (!name || !price) continue;
 
-          // 1. Собираем ссылки на фото (из инпута + из ссылок, макс 10)
           let imageUrls = imgUrlInput ? imgUrlInput.split(',').filter(u=>u.trim()) : [];
           
           if (imgInput.files.length > 0) {
@@ -1270,7 +1437,6 @@
             }
           }
 
-          // 2. Загружаем видео (если есть)
           let videoUrl = "";
           if (vidInput.files.length > 0) {
             btn.innerText = `ЗАГРУЗКА ВИДЕО (${successCount + 1}/${blocks.length})...`;
@@ -1280,19 +1446,10 @@
           btn.innerText = `СОХРАНЕНИЕ (${successCount + 1}/${blocks.length})...`;
           
           const productData = {
-            name,
-            category,
-            image: imageUrls.slice(0, 10).join(','),
-            video: videoUrl,
-            desc,
-            package: "",
-            specs: "",
-            isSale: false,
-            hidden: false,
-            noEmoji: false,
-            oldPrice: null,
-            newPrice: null,
-            normalPrice: price
+            name, category, image: imageUrls.slice(0, 10).join(','), video: videoUrl, desc,
+            package: "", specs: "", isSale: false, hidden: false, noEmoji: false,
+            oldPrice: null, newPrice: null, normalPrice: price,
+            sortOrder: baseOrder + successCount // Чтобы сохранить порядок добавления
           };
           
           await addDoc(collection(db, "products"), productData);
@@ -1305,6 +1462,16 @@
         alert("Ошибка: " + e.message);
       } finally {
         btn.innerText = "💾 СОХРАНИТЬ ВСЕ ТОВАРЫ"; btn.disabled = false;
+      }
+    };
+
+    window.swapProductOrders = async function(id1, order1, id2, order2) {
+      try {
+        await updateDoc(doc(db, "products", id1), { sortOrder: order2 });
+        await updateDoc(doc(db, "products", id2), { sortOrder: order1 });
+        await loadAllData();
+      } catch (e) {
+        alert("Ошибка перемещения: " + e.message);
       }
     };
 
