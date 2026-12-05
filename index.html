@@ -140,7 +140,6 @@
   .admin-btn.bulk-add-btn { background:#8b5cf6; color:#fff; margin-bottom:10px; }
   .admin-btn.sec-btn { background:#333; color:#fff; border:1px solid #444; }
   
-  /* ОБНОВЛЕННЫЙ СПИСОК ТОВАРОВ В АДМИНКЕ */
   .admin-list-item { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:10px; margin-bottom:10px; display:flex; align-items:center; gap:10px; }
   .admin-list-img { width:60px; height:60px; border-radius:6px; object-fit:cover; background:#111; flex-shrink:0; }
   .admin-list-info { flex-grow:1; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
@@ -1595,4 +1594,34 @@
 
           let mediaArr = [];
           if (fileInput.files.length > 0) {
-            btn.innerText = `ЗАГРУЗКА ФАЙЛОВ (${successCount + 1
+            btn.innerText = `ЗАГРУЗКА ФАЙЛОВ (${successCount + 1}/${blocks.length})...`;
+            for (let i = 0; i < fileInput.files.length; i++) {
+              mediaArr.push(await uploadFileToCloudinary(fileInput.files[i]));
+            }
+          }
+
+          btn.innerText = `СОХРАНЕНИЕ (${successCount + 1}/${blocks.length})...`;
+          await addDoc(collection(db, "reviews"), { name, text, stars, media: mediaArr.join(','), date: dateStr, timestamp });
+          successCount++;
+        }
+        
+        alert(`Успешно добавлено отзывов: ${successCount}`); 
+        closeModalBtn('modal-bulk-review'); await loadAllData();
+      } catch (e) { 
+        alert("Ошибка при массовом добавлении: " + e.message); 
+      } finally { 
+        btn.innerText = "💾 СОХРАНИТЬ ВСЕ ОТЗЫВЫ"; btn.disabled = false; 
+      }
+    };
+
+    window.deleteMultipleReviewsFromDB = async function(ids) {
+      try {
+        await Promise.all(ids.map(id => deleteDoc(doc(db, "reviews", id))));
+        await loadAllData();
+      } catch (e) { alert("Ошибка: " + e.message); }
+    };
+
+    loadAllData();
+  </script>
+</body>
+</html>
