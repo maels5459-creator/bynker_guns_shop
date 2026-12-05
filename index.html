@@ -67,7 +67,7 @@
   .pv-back { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; display:flex; align-items:center; gap:8px; }
   .pv-title-top { font-size:16px; font-weight:800; flex-grow:1; text-align:center; padding-right:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   
-  /* ===== ГАЛЕРЕЯ (карусель через translateX) ===== */
+  /* ГАЛЕРЕЯ (карусель) */
   .pv-media-wrap { position:relative; width:100%; background:#000; border-bottom:1px solid var(--border); }
   .pv-media-viewport { width:100%; overflow:hidden; background:#000; }
   .pv-media-track { display:flex; transition:transform .3s ease; will-change:transform; }
@@ -278,6 +278,7 @@
 
       <div id="admin-tab-products" class="admin-tab-content">
         <button class="admin-btn" onclick="openEditProduct(null)">➕ Добавить новый товар</button>
+        <button class="admin-btn bulk-add-btn" onclick="openBulkProducts()">📦 Массовое добавление товаров</button>
         <button class="admin-btn bulk-btn" onclick="openBulkPriceEditor()">💰 Быстро изменить цены</button>
         
         <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
@@ -405,6 +406,21 @@
 
       <button class="admin-btn" id="btn-save-product" onclick="saveProduct()">💾 СОХРАНИТЬ</button>
       <button class="admin-btn danger" id="edit-delete-btn" style="display:none;" onclick="deleteCurrentProduct()">🗑 УДАЛИТЬ ТОВАР</button>
+    </div>
+  </div>
+
+  <!-- МАССОВОЕ ДОБАВЛЕНИЕ ТОВАРОВ -->
+  <div class="modal-overlay" id="modal-bulk-product" onclick="closeModal(event, 'modal-bulk-product')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">📦 Массовое добавление товаров</div>
+        <button class="modal-close" onclick="closeModalBtn('modal-bulk-product')">✕</button>
+      </div>
+      
+      <div id="bulk-product-container" style="max-height: 60vh; overflow-y: auto; padding-right: 5px; margin-bottom: 16px;"></div>
+
+      <button class="admin-btn bulk-btn" onclick="addBulkProductRow()" style="background:#555; margin-bottom: 16px;">➕ Добавить еще один товар</button>
+      <button class="admin-btn" id="btn-save-bulk-product" onclick="saveBulkProductsToDB()">💾 СОХРАНИТЬ ВСЕ ТОВАРЫ</button>
     </div>
   </div>
 
@@ -631,7 +647,6 @@
       container.innerHTML = Object.entries(groups).map(([category, items]) => `<div class="category-group"><div class="group-title">${esc(category)}</div><div class="grid">${items.map(p => renderProductCard(p)).join('')}</div></div>`).join('');
     }
 
-    // КАРТОЧКА В КАТАЛОГЕ
     function renderProductCard(p) {
       let priceHTML = `<div class="card-price" style="margin-bottom:6px;">Цена : ${formatPrice(p.normalPrice || 0)}</div>`;
       let saleBadge = '';
@@ -656,13 +671,11 @@
       window.scrollTo({ top: document.getElementById('catalog-container').offsetTop - 20, behavior: 'smooth' });
     }
 
-    // ОТКРЫТИЕ КАРТОЧКИ ТОВАРА
     function openProduct(id) {
       State.lastScrollPosition = window.scrollY;
       const p = State.products.find(x => x.id === id); if (!p) return;
       State.currentProductId = id;
       
-      // Галерея
       let mediaHTML = '';
       if (p.video) mediaHTML += `<div class="pv-media-slide"><video src="${p.video}" controls playsinline></video></div>`;
       
@@ -685,7 +698,6 @@
       bindMediaGallery();
       applyMediaIndex();
 
-      // Название и цена
       document.getElementById('pv-header-title').innerText = '';
       document.getElementById('pv-name').innerText = titleOf(p);
       
@@ -693,7 +705,6 @@
       if (p.isSale) { priceHTML = `<div class="pv-price" style="color:var(--gold);">✅ Цена : ${formatPrice(p.newPrice)}<span style="text-decoration:line-through; font-size:16px; color:#888; margin-left:10px;">${formatPrice(p.oldPrice)}</span></div>`; }
       document.getElementById('pv-price').innerHTML = priceHTML;
 
-      // Описание
       const descSec = document.getElementById('pv-desc-section');
       const normName = t => String(t || '').replace(/[📦\s]/gu, '').toLowerCase();
       let descTxt = (p.desc || '').trim();
@@ -705,7 +716,6 @@
         descSec.style.display = 'none';
       }
 
-      // Характеристики
       const specsSec = document.getElementById('pv-specs-section');
       const specsList = (p.specs || '').split('\n').map(x => x.trim()).filter(Boolean);
       if (specsList.length > 0) {
@@ -715,7 +725,6 @@
         specsSec.style.display = 'none';
       }
 
-      // Комплектация
       const packageSec = document.getElementById('pv-package-section');
       const pkgTxt = (p.package || '').trim();
       if (pkgTxt) {
@@ -1061,6 +1070,45 @@
       container.scrollTop = container.scrollHeight;
     }
 
+    // === МАССОВОЕ ДОБАВЛЕНИЕ ТОВАРОВ ===
+    function openBulkProducts() {
+      document.getElementById('bulk-product-container').innerHTML = '';
+      addBulkProductRow();
+      addBulkProductRow();
+      openModal('modal-bulk-product');
+    }
+
+    function addBulkProductRow() {
+      const container = document.getElementById('bulk-product-container');
+      const catOptions = State.categories.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
+      
+      const row = document.createElement('div');
+      row.className = 'bulk-product-block bulk-review-block';
+      row.innerHTML = `
+        <button class="bulk-remove-btn" onclick="this.parentElement.remove()">Удалить</button>
+        
+        <label style="font-size:11px; color:#aaa;">Название товара</label>
+        <input type="text" class="bulk-prod-name admin-input" placeholder="Название...">
+        
+        <label style="font-size:11px; color:#aaa;">Категория</label>
+        <select class="bulk-prod-cat admin-input">${catOptions}</select>
+        
+        <label style="font-size:11px; color:#aaa;">Цена</label>
+        <input type="number" class="bulk-prod-price admin-input" placeholder="Например: 5000">
+        
+        <label style="font-size:11px; color:#aaa;">Описание</label>
+        <textarea class="bulk-prod-desc admin-input" rows="2" placeholder="Описание..."></textarea>
+        
+        <label class="file-input-label" style="padding:6px; font-size:11px; margin-bottom:6px;">📸 Фото (1 шт)</label>
+        <input type="file" class="bulk-prod-img admin-input" accept="image/*" style="padding:6px;">
+        
+        <label style="font-size:11px; color:#aaa;">Или ссылка на фото</label>
+        <input type="text" class="bulk-prod-img-url admin-input" placeholder="https://...">
+      `;
+      container.appendChild(row);
+      container.scrollTop = container.scrollHeight;
+    }
+
     window.onload = () => { if (window.Telegram?.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } };
   </script>
 
@@ -1189,6 +1237,63 @@
         else { await addDoc(collection(db, "products"), productData); }
         alert("Сохранено!"); closeModalBtn('modal-edit-product'); await loadAllData();
       } catch (e) { alert("Ошибка: " + e.message); } finally { btn.innerText = originalText; btn.disabled = false; }
+    };
+
+    // === СОХРАНЕНИЕ МАССОВОГО ДОБАВЛЕНИЯ ТОВАРОВ ===
+    window.saveBulkProductsToDB = async function() {
+      const btn = document.getElementById('btn-save-bulk-product');
+      const blocks = document.querySelectorAll('.bulk-product-block');
+      if (blocks.length === 0) return alert("Добавьте хотя бы один товар!");
+
+      btn.innerText = "СОХРАНЕНИЕ..."; btn.disabled = true;
+      let successCount = 0;
+
+      try {
+        for (let block of blocks) {
+          const name = block.querySelector('.bulk-prod-name').value.trim();
+          const category = block.querySelector('.bulk-prod-cat').value;
+          const price = Number(block.querySelector('.bulk-prod-price').value);
+          const desc = block.querySelector('.bulk-prod-desc').value.trim();
+          const imgFile = block.querySelector('.bulk-prod-img').files[0];
+          let imgUrl = block.querySelector('.bulk-prod-img-url').value.trim();
+
+          if (!name || !price) continue; // Пропускаем пустые строки
+
+          let finalImgStr = imgUrl;
+          if (imgFile) {
+            btn.innerText = `ЗАГРУЗКА ФОТО (${successCount + 1}/${blocks.length})...`;
+            finalImgStr = await uploadFileToCloudinary(imgFile);
+          }
+
+          btn.innerText = `СОХРАНЕНИЕ (${successCount + 1}/${blocks.length})...`;
+          
+          const productData = {
+            name,
+            category,
+            image: finalImgStr,
+            video: "",
+            desc,
+            package: "",
+            specs: "",
+            isSale: false,
+            hidden: false,
+            noEmoji: false,
+            oldPrice: null,
+            newPrice: null,
+            normalPrice: price
+          };
+          
+          await addDoc(collection(db, "products"), productData);
+          successCount++;
+        }
+        alert(`Успешно добавлено товаров: ${successCount}`);
+        closeModalBtn('modal-bulk-product');
+        await loadAllData();
+      } catch (e) {
+        alert("Ошибка: " + e.message);
+      } finally {
+        btn.innerText = "💾 СОХРАНИТЬ ВСЕ ТОВАРЫ"; btn.disabled = false;
+      }
     };
 
     window.deleteProductFromDB = async function(id) { try { await deleteDoc(doc(db, "products", id)); await loadAllData(); } catch (e) { alert(e.message); } };
