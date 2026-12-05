@@ -1,4 +1,4 @@
-м<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
@@ -191,11 +191,8 @@
       <div class="action-btn" onclick="openModal('modal-conditions')"><span>🚚</span><div class="btn-text">Доставка по РФ,<br>самовывоз из магазина</div></div>
     </div>
 
-    <!-- Измененный заголовок категорий (желтый) -->
     <div style="padding:0 16px 12px; font-size:16px; font-weight:900; color:var(--gold); text-transform:uppercase; letter-spacing:0.5px;">КАТЕГОРИИ ТОВАРОВ</div>
     <div class="category-grid" id="category-container"></div>
-
-    <!-- Убран заголовок "КАТАЛОГ ТОВАРОВ", добавлен отступ -->
     <div id="catalog-container" style="margin-top:20px;"></div>
 
     <div class="footer-info">
@@ -218,7 +215,7 @@
       <div class="pv-title-top" id="pv-header-title"></div>
     </div>
 
-    <!-- ГАЛЕРЕЯ: карусель через translateX -->
+    <!-- ГАЛЕРЕЯ -->
     <div class="pv-media-wrap">
       <div class="pv-media-viewport">
         <div class="pv-media-track" id="pv-media-track"></div>
@@ -232,9 +229,25 @@
       <div class="pv-model-name" id="pv-name"></div>
       <div class="pv-price" id="pv-price"></div>
 
-      <!-- Описание выведено без заголовка, сразу под ценой -->
-      <div id="pv-desc" style="font-size:14px; color:#ccc; line-height:1.6; margin-bottom:20px; white-space:pre-line;"></div>
+      <!-- Секция ОПИСАНИЕ (скрывается, если пусто) -->
+      <div class="info-section" id="pv-desc-section">
+        <div class="info-title">📝 Описание</div>
+        <div id="pv-desc" style="font-size:13px; color:#ccc; line-height:1.6; white-space:pre-line;"></div>
+      </div>
+
+      <!-- Секция ХАРАКТЕРИСТИКИ (скрывается, если пусто) -->
+      <div class="info-section" id="pv-specs-section">
+        <div class="info-title">⚙️ Характеристики</div>
+        <ul class="info-list" id="pv-specs"></ul>
+      </div>
+
+      <!-- Секция КОМПЛЕКТАЦИЯ (скрывается, если пусто) -->
+      <div class="info-section" id="pv-package-section">
+        <div class="info-title">📦 Комплектация</div>
+        <div id="pv-package" style="font-size:13px; color:#ccc; line-height:1.5; white-space:pre-line;"></div>
+      </div>
     </div>
+    
     <div class="pv-sticky-bottom">
       <button class="btn-order-main" id="order-btn" onclick="orderCurrentProduct()">ЗАКАЗАТЬ</button>
     </div>
@@ -618,7 +631,7 @@
       container.innerHTML = Object.entries(groups).map(([category, items]) => `<div class="category-group"><div class="group-title">${esc(category)}</div><div class="grid">${items.map(p => renderProductCard(p)).join('')}</div></div>`).join('');
     }
 
-    // ОБНОВЛЕННАЯ КАРТОЧКА ТОВАРА (с описанием)
+    // КАРТОЧКА В КАТАЛОГЕ
     function renderProductCard(p) {
       let priceHTML = `<div class="card-price" style="margin-bottom:6px;">Цена : ${formatPrice(p.normalPrice || 0)}</div>`;
       let saleBadge = '';
@@ -626,12 +639,10 @@
       
       let imgUrl = p.image ? p.image.split(',')[0] : PLACEHOLDER_IMG;
       
-      // Берем описание, убираем дублирование названия
       const normName = t => String(t || '').replace(/[📦\s]/gu, '').toLowerCase();
       let descTxt = (p.desc || '').trim();
       { const lines = descTxt.split('\n'); if (lines.length && normName(lines[0]) === normName(p.name)) { lines.shift(); descTxt = lines.join('\n').trim(); } }
       
-      // Обрезаем для карточки, чтобы не было слишком длинно
       let shortDesc = descTxt.split('\n')[0] || '';
       if (shortDesc.length > 50) shortDesc = shortDesc.substring(0, 50) + '...';
 
@@ -645,12 +656,13 @@
       window.scrollTo({ top: document.getElementById('catalog-container').offsetTop - 20, behavior: 'smooth' });
     }
 
+    // ОТКРЫТИЕ КАРТОЧКИ ТОВАРА
     function openProduct(id) {
       State.lastScrollPosition = window.scrollY;
       const p = State.products.find(x => x.id === id); if (!p) return;
       State.currentProductId = id;
       
-      // сборка слайдов
+      // Галерея
       let mediaHTML = '';
       if (p.video) mediaHTML += `<div class="pv-media-slide"><video src="${p.video}" controls playsinline></video></div>`;
       
@@ -673,6 +685,7 @@
       bindMediaGallery();
       applyMediaIndex();
 
+      // Название и цена
       document.getElementById('pv-header-title').innerText = '';
       document.getElementById('pv-name').innerText = titleOf(p);
       
@@ -680,17 +693,37 @@
       if (p.isSale) { priceHTML = `<div class="pv-price" style="color:var(--gold);">✅ Цена : ${formatPrice(p.newPrice)}<span style="text-decoration:line-through; font-size:16px; color:#888; margin-left:10px;">${formatPrice(p.oldPrice)}</span></div>`; }
       document.getElementById('pv-price').innerHTML = priceHTML;
 
-      // Описание - убираем лишние обертки, просто выводим текст под ценой
+      // Описание
+      const descSec = document.getElementById('pv-desc-section');
       const normName = t => String(t || '').replace(/[📦\s]/gu, '').toLowerCase();
       let descTxt = (p.desc || '').trim();
       { const lines = descTxt.split('\n'); if (lines.length && normName(lines[0]) === normName(p.name)) { lines.shift(); descTxt = lines.join('\n').trim(); } }
+      if (descTxt) {
+        document.getElementById('pv-desc').innerText = descTxt;
+        descSec.style.display = 'block';
+      } else {
+        descSec.style.display = 'none';
+      }
+
+      // Характеристики
+      const specsSec = document.getElementById('pv-specs-section');
       const specsList = (p.specs || '').split('\n').map(x => x.trim()).filter(Boolean);
+      if (specsList.length > 0) {
+        document.getElementById('pv-specs').innerHTML = specsList.map(x => `<li>${esc(x)}</li>`).join('');
+        specsSec.style.display = 'block';
+      } else {
+        specsSec.style.display = 'none';
+      }
+
+      // Комплектация
+      const packageSec = document.getElementById('pv-package-section');
       const pkgTxt = (p.package || '').trim();
-      let descHTML = '';
-      if (descTxt) descHTML += `<div>${esc(descTxt)}</div>`;
-      if (specsList.length) descHTML += `<ul class="info-list" style="margin-top:${descTxt ? 12 : 0}px;">${specsList.map(x => `<li>${esc(x)}</li>`).join('')}</ul>`;
-      if (pkgTxt) descHTML += `<div style="margin-top:12px;"><b style="color:var(--gold);">📦 Комплектация:</b> ${esc(pkgTxt)}</div>`;
-      document.getElementById('pv-desc').innerHTML = descHTML;
+      if (pkgTxt) {
+        document.getElementById('pv-package').innerText = pkgTxt;
+        packageSec.style.display = 'block';
+      } else {
+        packageSec.style.display = 'none';
+      }
       
       switchView('view-product');
     }
