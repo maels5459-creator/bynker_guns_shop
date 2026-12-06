@@ -48,7 +48,7 @@
   .cat-add-btn span { font-size:24px; }
 
   .category-group { margin-bottom:24px; }
-  .group-title { padding:0 16px 12px; font-size:14px; font-weight:800; color:#fff; text-transform:uppercase; border-bottom:1px solid var(--border); margin-bottom:12px; display:flex; justify-content:space-between; align-items:flex-end; }
+  .group-title { padding:0 16px 12px; font-size:14px; font-weight:800; color:var(--gold); text-transform:uppercase; border-bottom:1px solid var(--border); margin-bottom:12px; display:flex; justify-content:space-between; align-items:flex-end; }
   .group-title span { font-size:11px; color:var(--text-muted); text-transform:none; font-weight:400; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; padding:0 16px; }
   
@@ -199,8 +199,7 @@
       <div class="action-btn" onclick="openModal('modal-conditions')"><span>🚚</span><div class="btn-text">Доставка по РФ,<br>самовывоз из магазина</div></div>
     </div>
 
-    <div style="padding:0 16px 12px; font-size:15px; font-weight:800;">Категории</div>
-    <div class="category-grid" id="category-container"></div>
+    <div class="category-grid" id="category-container" style="display:none;"></div>
 
     <div class="catalog-heading">КАТАЛОГ ТОВАРОВ</div>
     <div id="catalog-container"></div>
