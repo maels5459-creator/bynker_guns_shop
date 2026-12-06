@@ -359,17 +359,18 @@
   <!-- МОДАЛКА ДОСТАВКИ -->
   <div class="modal-overlay" id="modal-conditions" onclick="closeModal(event, 'modal-conditions')">
     <div class="modal-content" onclick="event.stopPropagation()">
-      <!-- Заголовок модалки: Синий (по умолчанию) -->
+      <!-- Заголовок модалки -->
       <div class="modal-header"><div class="modal-title">ДОСТАВКА И ОПЛАТА</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
       <div style="margin-bottom:16px;">
         <video id="main-video" playsinline controls preload="metadata" src="video.mp4" style="width:100%; border-radius:10px;"></video>
       </div>
       
-      <!-- Заголовки внутри: ЗЕЛЕНЫЕ (var(--green)) -->
+      <!-- БЛОК 1: ИЗМЕНЕН ПО ПРОСЬБЕ -->
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--green);">⚡️Доставка</div>
-        <div class="cond-text">по регионам производится<br>транспортной компанией<br>СДЭК ( Почта России, DHL )<br>(Потребуется город доставки,<br>адрес пункта выдачи, фио и телефон).</div>
+        <div class="cond-title" style="color:var(--green);">✅ Доставка и оплата :</div>
+        <div class="cond-text">⚡️Доставка<br>по регионам производится<br>транспортной компанией<br>СДЭК ( Почта России, DHL )<br>(Потребуется город доставки,<br>адрес пункта выдачи, фио и телефон).</div>
       </div>
+
       <div class="cond-box">
         <div class="cond-title" style="color:var(--green);">Как сделать заказ❓</div>
         <div class="cond-text">1️⃣ Выбираете товар<br>и способ отправки.<br>2️⃣ Присылаете ссылку<br>выбранного вами товара.<br>3️⃣ Выдаём реквизиты на оплату.<br>4️⃣ Оплачиваете товар.<br>5️⃣ После получения товара, будем<br>признательны за Ваш положительный отзыв 👍<br><br>📌 Отправки за границы РФ нет❗️<br>📌 Пиротехника, макеты гранат<br>пересылке СДЕКом не подлежат❗️<br>❗️ Отправка СДЕКом осуществляется<br>только при 100 % оплате за товар<br>и почтовые расходы, они включают в себя пересыл товара и почтовую упаковку (коробка или пакет)❗️<br><br>🚛 Отправка заказанных<br>товаров осуществляется<br>каждый вторник и пятницу 📦</div>
@@ -517,7 +518,6 @@
     <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;">
       <span class="nav-icon">📦</span><span>Каталог</span>
     </a>
-    <!-- Кнопка Отзывы теперь ведет в ТГ -->
     <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="nav-item">
       <span class="nav-icon">✅</span><span>Отзывы</span>
     </a>
