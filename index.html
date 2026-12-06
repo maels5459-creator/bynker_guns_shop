@@ -170,6 +170,7 @@
   .feed-play { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:2; width:34px; height:34px; border-radius:50%; background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.5); color:#fff; display:flex; align-items:center; justify-content:center; font-size:14px; padding-left:2px; }
   .feed-title { position:absolute; left:8px; right:8px; bottom:6px; z-index:2; font-size:11px; font-weight:800; color:#fff; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .feed-empty { color:#888; font-size:12px; padding:12px 16px; white-space:normal; width:80vw; }
+  .mono { font-family:ui-monospace,Menlo,Consolas,monospace; background:#0f0f0f; padding:2px 8px; border-radius:6px; color:#e5e5e5; }
 </style>
 </head>
 <body>
@@ -358,22 +359,26 @@
 
   <div class="modal-overlay" id="modal-conditions" onclick="closeModal(event, 'modal-conditions')">
     <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-header"><div class="modal-title">ДОСТАВКА И ОПЛАТА</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
+      <div class="modal-header"><div class="modal-title" style="color:var(--green); text-transform:none; font-size:16px;">✅ Доставка и оплата :</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
       <div style="margin-bottom:16px;">
         <video id="main-video" playsinline controls preload="metadata" src="video.mp4" style="width:100%; border-radius:10px;"></video>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--green);">✔️ Доставка по регионам</div>
-        <div class="cond-text">производится транспортной компанией <b>СДЭК ( Почта России )</b><br><em>(Потребуется город доставки, адрес пункта выдачи, фио и телефон).</em></div>
+        <div class="cond-text">✔️ Доставка<br>по регионам производится<br>транспортной компанией<br>СДЭК ( Почта России, DHL )<br>(Потребуется город доставки,<br>адрес пункта выдачи, фио и телефон).</div>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--green);">Как сделать заказ❓</div>
-        <div class="cond-text">💫Выбираете товар и способ отправки.<br>💫Присылаете ссылку выбранного вами товара.<br>💫Выдаём реквизиты на оплату.<br>💫Оплачиваете товар.<br>💫После получения товара, будем признательны за Ваш положительный отзыв 👍<br><br>📌 Отправки за границы РФ нет❗️<br>📌 Пиротехника, макеты гранат пересылке СДЕКом не подлежат❗️<br>❗️ Отправка СДЕКом осуществляется только при 100 % оплате за товар и почтовые расходы, они включают в себя пересып товара и почтовую упаковку (коробка или пакет)❗️<br><br>🚛 Отправка заказанных товаров осуществляется каждый вторник и пятницу 📦</div>
+        <div class="cond-title" style="color:var(--gold);">Как сделать заказ❓</div>
+        <div class="cond-text">1️⃣ Выбираете товар<br>и способ отправки.<br>2️⃣ Присылаете ссылку<br>выбранного вами товара.<br>3️⃣ Выдаём реквизиты на оплату.<br>4️⃣ Оплачиваете товар.<br>5️⃣ После получения товара, будем<br>признательны за Ваш положительный отзыв 👍<br><br>📌 Отправки за границы РФ нет❗️<br>📌 Пиротехника, макеты гранат<br>пересылке СДЕКом не подлежат❗️<br>❗️ Отправка СДЕКом осуществляется<br>только при 100 % оплате за товар<br>и почтовые расходы, они включают в себя пересыл товара и почтовую упаковку (коробка или пакет)❗️<br><br>🚛 Отправка заказанных<br>товаров осуществляется<br>каждый вторник и пятницу 📦</div>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--green);">Самовывоз:</div>
-        <div class="cond-text">Адрес розничного магазина : ул. Суворова, 3<br>город Ростов на Дону.<br>📌 Ежедневно с 09 : 00 до 20 : 00❗️</div>
+        <div class="cond-title" style="color:var(--green);">✅ Самовывоз из магазина :</div>
+        <div class="cond-text">Адрес розничного<br>магазина : ул. Суворова, 3<br>город Ростов на Дону.<br>📌 Ежедневно<br>с 09 : 00 до 20 : 00❗️</div>
       </div>
+      <div class="cond-box">
+        <div class="cond-title" style="color:var(--green);">✅ Гарантии магазина :</div>
+        <div class="cond-text">🛡 ОГРН<br><span class="mono">1207700445655</span><br>от 23 ноября 2020 г.<br>📌 Основной<br>вид деятельности :<br>Торговля оптовая<br>оружием и боеприпасами.<br><br>Ключевые сведения<br>о ООО « БУНКЕР » из<br>официальных источников :<br>✅ <a href="https://kartoteka.ru" target="_blank">https://kartoteka.ru</a><br>✅ <a href="https://companies.rbc.ru" target="_blank">https://companies.rbc.ru</a><br>✅ <a href="https://www.rusprofile.ru" target="_blank">https://www.rusprofile.ru</a></div>
+      </div>
+      <div class="mono" style="display:block; text-align:center; padding:12px; margin-top:4px; line-height:1.6;">Ждем Вас за<br>покупками, друзья 🔫</div>
     </div>
   </div>
 
@@ -630,19 +635,15 @@
       const container = document.getElementById('catalog-container');
       const visibleProducts = State.products.filter(p => !p.hidden);
       if (visibleProducts.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Товаров пока нет</div>'; return; }
-      
-      const groups = {};
-      sortCategoriesList(State.categories).forEach(cat => {
-        const items = visibleProducts.filter(p => p.category === cat.name);
-        if (items.length > 0) groups[cat.name] = items;
-      });
-      
+      const keyOf = c => String(c || '').trim().toLowerCase();
+      const groups = new Map(); // ключ -> { title, items }
+      sortCategoriesList(State.categories).forEach(cat => { const k = keyOf(cat.name); if (!groups.has(k)) groups.set(k, { title: String(cat.name).trim(), items: [] }); });
       visibleProducts.forEach(p => {
-        if (!groups[p.category]) groups[p.category] = [];
-        if (!Object.keys(groups).includes(p.category)) groups[p.category].push(p);
+        const k = keyOf(p.category) || 'без раздела';
+        if (!groups.has(k)) groups.set(k, { title: String(p.category || '').trim() || 'Другое', items: [] });
+        groups.get(k).items.push(p);
       });
-
-      container.innerHTML = Object.entries(groups).map(([category, items]) => `<div class="category-group"><div class="group-title">${esc(category)}</div><div class="grid">${items.map(p => renderProductCard(p)).join('')}</div></div>`).join('');
+      container.innerHTML = Array.from(groups.values()).filter(g => g.items.length).map(g => `<div class="category-group"><div class="group-title">${esc(g.title)}</div><div class="grid">${g.items.map(p => renderProductCard(p)).join('')}</div></div>`).join('');
     }
 
     function renderProductCard(p) {
