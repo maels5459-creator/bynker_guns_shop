@@ -109,8 +109,9 @@
   .admin-login-btn { display:block; width:calc(100% - 32px); margin:0 16px 20px; background:transparent; border:1px dashed #444; color:#666; padding:12px; border-radius:10px; font-size:13px; font-weight:700; cursor:pointer; transition:.2s; }
   .admin-login-btn:hover { background:#151515; color:#fff; border-color:var(--gold); }
 
+  /* ОБНОВЛЕННОЕ НИЖНЕЕ МЕНЮ НА 4 КНОПКИ */
   .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:60px; background:#111; border-top:1px solid var(--border); display:flex; justify-content:space-around; align-items:center; padding-bottom:env(safe-area-inset-bottom); z-index:90; }
-  .nav-item { display:flex; flex-direction:column; align-items:center; color:var(--text-muted); font-size:10px; gap:4px; cursor:pointer; width:33.33%; font-weight:600; text-decoration:none; text-align:center; }
+  .nav-item { display:flex; flex-direction:column; align-items:center; color:var(--text-muted); font-size:10px; gap:4px; cursor:pointer; width:25%; font-weight:600; text-decoration:none; text-align:center; }
   .nav-item.active { color:var(--blue); }
   .nav-icon { font-size:20px; }
 
@@ -204,14 +205,13 @@
     <div class="category-grid" id="category-container"></div>
     <div id="catalog-container"></div>
 
+    <!-- ПОДВАЛ С ГАРАНТИЯМИ -->
     <div class="footer-info">
-      <div class="footer-title">Адрес розничного магазина:</div>
-      <div>📍 ул. Суворова, 3, г. Ростов-на-Дону</div>
-      <div>📌 Ежедневно с 09:00 до 20:00</div>
-      <div style="margin-top:12px; border-top:1px solid var(--border); padding-top:12px;">
-        <div class="footer-title">Гарантии магазина:</div>
-        <div>🛡 ОГРН 1207700445655</div>
-      </div>
+      <div class="footer-title" style="color:var(--gold);">Гарантии магазина :</div>
+      <div>🛡 ОГРН :</div>
+      <div><span class="mono">1207700445655</span></div>
+      <div>от 23 ноября 2020 г.</div>
+      <div>📌 Основной<br>вид деятельности :<br>Торговля оптовая<br>оружием и боеприпасами.</div>
     </div>
 
     <button class="admin-login-btn" id="admin-login-btn" onclick="openAdminLogin()">🔐 Войти как администратор</button>
@@ -329,7 +329,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛКА ДОСТАВКИ -->
+  <!-- МОДАЛКА ДОБАВЛЕНИЯ В ЛЕНТУ -->
   <div class="modal-overlay" id="modal-add-feed" onclick="closeModal(event, 'modal-add-feed')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header"><div class="modal-title" id="feed-modal-title">Новое видео</div><button class="modal-close" onclick="closeModalBtn('modal-add-feed')">✕</button></div>
@@ -356,26 +356,27 @@
     </div>
   </div>
 
+  <!-- МОДАЛКА ДОСТАВКИ (ИЗМЕНЕНЫ ЦВЕТА НА БЕЛЫЙ) -->
   <div class="modal-overlay" id="modal-conditions" onclick="closeModal(event, 'modal-conditions')">
     <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-header"><div class="modal-title">ДОСТАВКА И ОПЛАТА</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
+      <div class="modal-header"><div class="modal-title">⚡️ДОСТАВКА</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
       <div style="margin-bottom:16px;">
         <video id="main-video" playsinline controls preload="metadata" src="video.mp4" style="width:100%; border-radius:10px;"></video>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--green); margin-bottom:12px;">✅ Доставка и оплата :</div>
-        <div class="cond-text"><span style="color:#fff;">⚡️Доставка</span><br>по регионам производится<br>транспортной компанией<br>СДЭК ( Почта России, DHL )<br>(Потребуется город доставки,<br>адрес пункта выдачи, фио и телефон).</div>
+        <div class="cond-title" style="color:#fff;">⚡️Доставка</div>
+        <div class="cond-text">по регионам производится<br>транспортной компанией<br>СДЭК ( Почта России, DHL )<br>(Потребуется город доставки,<br>адрес пункта выдачи, фио и телефон).</div>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--green);">Как сделать заказ❓</div>
+        <div class="cond-title" style="color:#fff;">Как сделать заказ❓</div>
         <div class="cond-text">1️⃣ Выбираете товар<br>и способ отправки.<br>2️⃣ Присылаете ссылку<br>выбранного вами товара.<br>3️⃣ Выдаём реквизиты на оплату.<br>4️⃣ Оплачиваете товар.<br>5️⃣ После получения товара, будем<br>признательны за Ваш положительный отзыв 👍<br><br>📌 Отправки за границы РФ нет❗️<br>📌 Пиротехника, макеты гранат<br>пересылке СДЕКом не подлежат❗️<br>❗️ Отправка СДЕКом осуществляется<br>только при 100 % оплате за товар<br>и почтовые расходы, они включают в себя пересыл товара и почтовую упаковку (коробка или пакет)❗️<br><br>🚛 Отправка заказанных<br>товаров осуществляется<br>каждый вторник и пятницу 📦</div>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--green);">✅ Самовывоз из магазина :</div>
+        <div class="cond-title" style="color:#fff;">✅ Самовывоз из магазина :</div>
         <div class="cond-text">Адрес розничного<br>магазина : ул. Суворова, 3<br>город Ростов на Дону.<br>📌 Ежедневно<br>с 09 : 00 до 20 : 00❗️</div>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--green);">✅ Гарантии магазина :</div>
+        <div class="cond-title" style="color:#fff;">✅ Гарантии магазина :</div>
         <div class="cond-text">🛡 ОГРН<br><span class="mono">1207700445655</span><br>от 23 ноября 2020 г.<br>📌 Основной<br>вид деятельности :<br>Торговля оптовая<br>оружием и боеприпасами.<br><br>Ключевые сведения<br>о ООО « БУНКЕР » из<br>официальных источников :<br>✅ <a href="https://kartoteka.ru" target="_blank">https://kartoteka.ru</a><br>✅ <a href="https://companies.rbc.ru" target="_blank">https://companies.rbc.ru</a><br>✅ <a href="https://www.rusprofile.ru" target="_blank">https://www.rusprofile.ru</a></div>
       </div>
       <div class="mono" style="display:block; text-align:center; padding:12px; margin-top:4px; line-height:1.6;">Ждем Вас за<br>покупками, друзья 🔫</div>
@@ -508,11 +509,20 @@
     </div>
   </div>
 
-  <!-- НИЖНЕЕ МЕНЮ -->
+  <!-- НИЖНЕЕ МЕНЮ (4 КНОПКИ) -->
   <div class="bottom-nav">
-    <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;"><span class="nav-icon">📦</span><span>Каталог</span></a>
-    <a href="#" class="nav-item" onclick="switchView('view-reviews'); return false;"><span class="nav-icon">⭐</span><span>Отзывы</span></a>
-    <a href="https://t.me/Bunker24_7" target="_blank" class="nav-item"><span class="nav-icon">💬</span><span>Связь</span></a>
+    <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;">
+      <span class="nav-icon">📦</span><span>Каталог</span>
+    </a>
+    <a href="#" class="nav-item" onclick="switchView('view-reviews'); return false;">
+      <span class="nav-icon">✅</span><span>Отзывы</span>
+    </a>
+    <a href="https://t.me/Bunker24_7" target="_blank" class="nav-item">
+      <span class="nav-icon">💬</span><span>Контакты</span>
+    </a>
+    <a href="#" class="nav-item" onclick="openModal('modal-conditions'); return false;">
+      <span class="nav-icon">🚚</span><span>Доставка</span>
+    </a>
   </div>
 
   <!-- ЛОГИКА -->
@@ -580,7 +590,6 @@
       let idx = Math.round(c.scrollLeft / w);
       idx = Math.max(0, Math.min(total - 1, idx + dir));
       c.scrollTo({ left: idx * w, behavior: 'smooth' });
-      // обновим состояние сразу, а потом ещё раз после скролла
       setTimeout(updateMediaNav, 50);
       setTimeout(updateMediaNav, 350);
     }
@@ -636,7 +645,7 @@
       const visibleProducts = State.products.filter(p => !p.hidden);
       if (visibleProducts.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Товаров пока нет</div>'; return; }
       const keyOf = c => String(c || '').trim().toLowerCase();
-      const groups = new Map(); // ключ -> { title, items }
+      const groups = new Map();
       sortCategoriesList(State.categories).forEach(cat => { const k = keyOf(cat.name); if (!groups.has(k)) groups.set(k, { title: String(cat.name).trim(), items: [] }); });
       visibleProducts.forEach(p => {
         const k = keyOf(p.category) || 'без раздела';
@@ -684,7 +693,6 @@
       mediaC.innerHTML = mediaHTML;
       mediaC.scrollLeft = 0;
       bindMediaGallery();
-      // пересчёт после отрисовки
       setTimeout(updateMediaNav, 60);
 
       document.getElementById('pv-header-title').innerText = '';
@@ -786,7 +794,7 @@
     function deleteFeed(id) { if (confirm("Удалить из ленты?")) { if (window.deleteFeedFromDB) window.deleteFeedFromDB(id); } }
     function reviewDate(rev) { return rev.date || (rev.timestamp ? new Date(rev.timestamp).toLocaleDateString('ru-RU') : ''); }
     window.renderReviews = function() {
-      const marquee = document.createElement('div'); /* верхняя лента теперь — видео и посты (renderFeed) */ const fullList = document.getElementById('reviews-list-page');
+      const marquee = document.createElement('div'); const fullList = document.getElementById('reviews-list-page');
       if (State.reviews.length === 0) { marquee.innerHTML = '<div class="review-bubble"><div class="review-text">Пока нет отзывов</div></div>'; fullList.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Пока нет отзывов</div>'; return; }
       
       let marqueeHTML = "";
@@ -1149,7 +1157,7 @@
       }
     }
 
-    // ---------- ДОСТУП АДМИНА (общий для всех устройств, хранится в базе) ----------
+    // ---------- ДОСТУП АДМИНА ----------
     const DEFAULT_PIN = '2026', DEFAULT_PASS = 'бункер';
     async function sha(t) { const b = new TextEncoder().encode('bunker-salt:' + t); const h = await crypto.subtle.digest('SHA-256', b); return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
     const normSecret = (kind, v) => kind === 'pin' ? String(v).trim() : String(v).trim().toLowerCase();
@@ -1166,7 +1174,7 @@
       catch (e) { alert('Не удалось сохранить: ' + e.message); return false; }
     };
 
-    // ---------- ЛЕНТА: видео и посты ----------
+    // ---------- ЛЕНТА ----------
     window.saveFeedToDB = async function() {
       const type = window.AppState.feedType || 'video'; const title = document.getElementById('feed-title').value.trim();
       if (!title) return alert('Введите заголовок!');
