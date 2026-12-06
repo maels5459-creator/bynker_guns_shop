@@ -818,7 +818,7 @@
         document.getElementById('login-pass-step').style.display = 'none'; 
         document.getElementById('admin-pin').value = ''; 
         document.getElementById('admin-pass').value = ''; 
-        openModal('modal-admin-login'); 
+        openModal('modal-admin-login'); setTimeout(() => { const p = document.getElementById('admin-pin'); if (p) p.focus(); }, 150);
     }
     function showForgotPin() { document.getElementById('login-pin-step').style.display = 'none'; document.getElementById('login-pass-step').style.display = 'block'; }
     function showPinStep() { document.getElementById('login-pass-step').style.display = 'none'; document.getElementById('login-pin-step').style.display = 'block'; }
@@ -830,7 +830,12 @@
       const ok = await window.adminLogin(kind, document.getElementById(inputId).value);
       if (ok === null) return;
       if (ok) { _loginFails = 0; closeModalBtn('modal-admin-login'); setAdminMode(true); }
-      else { if (++_loginFails >= 5) { _loginFails = 0; _loginLockUntil = Date.now() + 30000; } alert(wrongMsg); }
+      else {
+        if (++_loginFails >= 5) { _loginFails = 0; _loginLockUntil = Date.now() + 30000; }
+        const inp = document.getElementById(inputId); inp.value = '';
+        alert(wrongMsg);
+        setTimeout(() => { inp.value = ''; inp.focus(); }, 100);
+      }
     }
     function checkPin() { return _tryLogin('pin', 'admin-pin', "Неверный PIN-код!"); }
     function checkPassword() { return _tryLogin('pass', 'admin-pass', "Неверный пароль!"); }
