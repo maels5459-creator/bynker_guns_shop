@@ -359,6 +359,9 @@
   <div class="modal-overlay" id="modal-conditions" onclick="closeModal(event, 'modal-conditions')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header"><div class="modal-title">ДОСТАВКА И ОПЛАТА</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
+      <div style="margin-bottom:16px;">
+        <video id="main-video" playsinline controls preload="metadata" src="video.mp4" style="width:100%; border-radius:10px;"></video>
+      </div>
       <div class="cond-title" style="color:var(--green); font-size:15px; margin-bottom:10px;">✅ Доставка и оплата :</div>
       <div class="cond-box">
         <div class="cond-title" style="color:var(--green);">✔️ Доставка</div>
@@ -377,9 +380,6 @@
         <div class="cond-text">🛡 ОГРН<br><span class="mono">1207700445655</span><br>от 23 ноября 2020 г.<br>📌 Основной<br>вид деятельности :<br>Торговля оптовая<br>оружием и боеприпасами.<br><br>Ключевые сведения<br>о ООО « БУНКЕР » из<br>официальных источников :<br>✅ <a href="https://kartoteka.ru" target="_blank">https://kartoteka.ru</a><br>✅ <a href="https://companies.rbc.ru" target="_blank">https://companies.rbc.ru</a><br>✅ <a href="https://www.rusprofile.ru" target="_blank">https://www.rusprofile.ru</a></div>
       </div>
       <div class="mono" style="display:block; text-align:center; padding:12px; margin-top:4px; line-height:1.6;">Ждем Вас за<br>покупками, друзья 🔫</div>
-      <div style="margin-top:16px;">
-        <video id="main-video" playsinline controls preload="metadata" src="video.mp4" style="width:100%; border-radius:10px;"></video>
-      </div>
     </div>
   </div>
 
@@ -549,17 +549,7 @@
       document.getElementById(id).classList.add('active'); document.body.style.overflow = 'hidden';
       if (id === 'modal-conditions') {
         const v = document.getElementById('main-video');
-        if (v) {
-          v.pause(); v.currentTime = 0;
-          // видео внизу окна: запускаем со звуком, когда оно появилось на экране; уходит из вида — пауза
-          if (!v._io && 'IntersectionObserver' in window) {
-            v._io = new IntersectionObserver(es => es.forEach(en => {
-              if (en.isIntersecting && en.intersectionRatio >= 0.6) { v.muted = false; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); }); }
-              else v.pause();
-            }), { root: document.querySelector('#modal-conditions .modal-content'), threshold: [0, 0.6] });
-            v._io.observe(v);
-          }
-        }
+        if (v) { v.currentTime = 0; v.muted = false; v.volume = 1; const p = v.play(); if (p && p.catch) p.catch(() => { v.muted = true; v.play().catch(() => {}); }); }
       }
     }
     function closeModalBtn(id) {
