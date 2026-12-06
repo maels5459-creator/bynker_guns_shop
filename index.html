@@ -359,27 +359,27 @@
   <!-- МОДАЛКА ДОСТАВКИ -->
   <div class="modal-overlay" id="modal-conditions" onclick="closeModal(event, 'modal-conditions')">
     <div class="modal-content" onclick="event.stopPropagation()">
-      <!-- Шапка белая, как просил -->
-      <div class="modal-header"><div class="modal-title" style="color:#fff;">⚡️ДОСТАВКА</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
+      <!-- Заголовок модалки: Синий (по умолчанию) -->
+      <div class="modal-header"><div class="modal-title">ДОСТАВКА И ОПЛАТА</div><button class="modal-close" onclick="closeModalBtn('modal-conditions')">✕</button></div>
       <div style="margin-bottom:16px;">
         <video id="main-video" playsinline controls preload="metadata" src="video.mp4" style="width:100%; border-radius:10px;"></video>
       </div>
       
-      <!-- Заголовки ЖЕЛТЫЕ (var(--gold)) -->
+      <!-- Заголовки внутри: ЗЕЛЕНЫЕ (var(--green)) -->
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--gold);">⚡️Доставка</div>
+        <div class="cond-title" style="color:var(--green);">✅ Доставка и оплата :</div>
         <div class="cond-text">по регионам производится<br>транспортной компанией<br>СДЭК ( Почта России, DHL )<br>(Потребуется город доставки,<br>адрес пункта выдачи, фио и телефон).</div>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--gold);">Как сделать заказ❓</div>
+        <div class="cond-title" style="color:var(--green);">Как сделать заказ❓</div>
         <div class="cond-text">1️⃣ Выбираете товар<br>и способ отправки.<br>2️⃣ Присылаете ссылку<br>выбранного вами товара.<br>3️⃣ Выдаём реквизиты на оплату.<br>4️⃣ Оплачиваете товар.<br>5️⃣ После получения товара, будем<br>признательны за Ваш положительный отзыв 👍<br><br>📌 Отправки за границы РФ нет❗️<br>📌 Пиротехника, макеты гранат<br>пересылке СДЕКом не подлежат❗️<br>❗️ Отправка СДЕКом осуществляется<br>только при 100 % оплате за товар<br>и почтовые расходы, они включают в себя пересыл товара и почтовую упаковку (коробка или пакет)❗️<br><br>🚛 Отправка заказанных<br>товаров осуществляется<br>каждый вторник и пятницу 📦</div>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--gold);">✅ Самовывоз из магазина :</div>
+        <div class="cond-title" style="color:var(--green);">✅ Самовывоз из магазина :</div>
         <div class="cond-text">Адрес розничного<br>магазина : ул. Суворова, 3<br>город Ростов на Дону.<br>📌 Ежедневно<br>с 09 : 00 до 20 : 00❗️</div>
       </div>
       <div class="cond-box">
-        <div class="cond-title" style="color:var(--gold);">✅ Гарантии магазина :</div>
+        <div class="cond-title" style="color:var(--green);">✅ Гарантии магазина :</div>
         <div class="cond-text">🛡 ОГРН<br><span class="mono">1207700445655</span><br>от 23 ноября 2020 г.<br>📌 Основной<br>вид деятельности :<br>Торговля оптовая<br>оружием и боеприпасами.<br><br>Ключевые сведения<br>о ООО « БУНКЕР » из<br>официальных источников :<br>✅ <a href="https://kartoteka.ru" target="_blank">https://kartoteka.ru</a><br>✅ <a href="https://companies.rbc.ru" target="_blank">https://companies.rbc.ru</a><br>✅ <a href="https://www.rusprofile.ru" target="_blank">https://www.rusprofile.ru</a></div>
       </div>
       <div class="mono" style="display:block; text-align:center; padding:12px; margin-top:4px; line-height:1.6;">Ждем Вас за<br>покупками, друзья 🔫</div>
@@ -517,7 +517,8 @@
     <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;">
       <span class="nav-icon">📦</span><span>Каталог</span>
     </a>
-    <a href="#" class="nav-item" onclick="switchView('view-reviews'); return false;">
+    <!-- Кнопка Отзывы теперь ведет в ТГ -->
+    <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="nav-item">
       <span class="nav-icon">✅</span><span>Отзывы</span>
     </a>
     <a href="https://t.me/Bunker24_7" target="_blank" class="nav-item">
