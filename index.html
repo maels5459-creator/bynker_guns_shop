@@ -67,14 +67,12 @@
   .pv-back { background:none; border:none; color:#fff; font-size:24px; cursor:pointer; display:flex; align-items:center; gap:8px; }
   .pv-title-top { font-size:16px; font-weight:800; flex-grow:1; text-align:center; padding-right:32px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   
-  /* ЖЕСТКОЕ ИСПРАВЛЕНИЕ ГАЛЕРЕИ */
-  .pv-media-wrap { position:relative; width:100%; background:#000; border-bottom:1px solid var(--border); overflow:hidden; }
+  /* ГАЛЕРЕЯ СО СТРЕЛКАМИ */
+    .pv-media-wrap { position:relative; width:100%; background:#000; border-bottom:1px solid var(--border); overflow:hidden; }
   .pv-media-container { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; width:100%; scrollbar-width:none; scroll-behavior:smooth; }
   .pv-media-container::-webkit-scrollbar { display:none; }
-  /* Картинка строго вписывается в экран */
   .pv-media-container img { width:100%; max-width:100vw; height:auto; max-height:70vh; object-fit:contain; display:block; scroll-snap-align:start; flex-shrink:0; background:#000; }
   .pv-media-container video { width:100%; max-width:100vw; height:auto; max-height:70vh; object-fit:contain; display:block; scroll-snap-align:start; flex-shrink:0; background:#000; }
-  
   .pv-media-arrow { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; background:rgba(0,0,0,.6); border:1px solid rgba(255,255,255,.3); color:#fff; font-size:30px; line-height:1; padding-bottom:4px; display:flex; align-items:center; justify-content:center; cursor:pointer; z-index:10; backdrop-filter:blur(4px); transition:opacity .2s, transform .15s; }
   .pv-media-arrow.left { left:10px; }
   .pv-media-arrow.right { right:10px; }
@@ -113,7 +111,7 @@
   .admin-login-btn:hover { background:#151515; color:#fff; border-color:var(--gold); }
 
   .bottom-nav { position:fixed; bottom:0; left:0; right:0; height:60px; background:#111; border-top:1px solid var(--border); display:flex; justify-content:space-around; align-items:center; padding-bottom:env(safe-area-inset-bottom); z-index:90; }
-  .nav-item { display:flex; flex-direction:column; align-items:center; color:var(--text-muted); font-size:10px; gap:4px; cursor:pointer; width:25%; font-weight:600; text-decoration:none; text-align:center; }
+  .nav-item { display:flex; flex-direction:column; align-items:center; color:var(--text-muted); font-size:10px; gap:4px; cursor:pointer; width:33.33%; font-weight:600; text-decoration:none; text-align:center; }
   .nav-item.active { color:var(--blue); }
   .nav-icon { font-size:20px; }
 
@@ -174,6 +172,11 @@
   .feed-title { position:absolute; left:8px; right:8px; bottom:6px; z-index:2; font-size:11px; font-weight:800; color:#fff; line-height:1.2; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
   .feed-empty { color:#888; font-size:12px; padding:12px 16px; white-space:normal; width:80vw; }
   .mono { font-family:ui-monospace,Menlo,Consolas,monospace; background:#0f0f0f; padding:2px 8px; border-radius:6px; color:#e5e5e5; }
+  .login-error { color:#ef4444; font-size:12px; font-weight:700; min-height:16px; margin:-4px 0 10px; }
+  .pick-prev { margin:-4px 0 10px; }
+  .pick-item { display:flex; justify-content:space-between; align-items:center; gap:8px; background:#222; border:1px solid #444; border-radius:8px; padding:6px 10px; margin-bottom:6px; font-size:12px; color:#ccc; }
+  .pick-item span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .pick-item button { background:var(--red); border:none; color:#fff; border-radius:5px; padding:3px 8px; font-size:11px; cursor:pointer; flex-shrink:0; }
 </style>
 </head>
 <body>
@@ -183,7 +186,7 @@
     <div class="top-bar"><span>МАГАЗИН</span><div class="close-btn" onclick="if(window.Telegram?.WebApp) Telegram.WebApp.close()">✕</div></div>
 
     <div class="brand-container">
-      <div class="avatar-wrapper"><img src="avatar.jpg" alt="БУНКЕР" onerror="this.src='data:image/svg+xml;charset=utf-8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22 viewBox=%220 0 64 64%22%3E%3Crect fill=%22%23151515%22 width=%2264%22 height=%2264%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 fill=%22%23fbbf24%22 font-family=%22sans-serif%22 font-size=%2214%22 font-weight=%22bold%22 text-anchor=%22middle%22 dy=%22.3em%22%3EБУНКЕР%3C/text%3E%3C/svg%3E'"></div>
+      <div class="avatar-wrapper"><img src="avatar.jpg" alt="БУНКЕР" onerror="imgFallback(this)"></div>
       <div class="brand-info">
         <h1>БУНКЕР <span class="blue-check">✓</span></h1>
         <div class="brand-desc">
@@ -225,7 +228,7 @@
       <div class="pv-title-top" id="pv-header-title"></div>
     </div>
 
-    <!-- ЖЕСТКО ИСПРАВЛЕННАЯ ГАЛЕРЕЯ -->
+    <!-- ГАЛЕРЕЯ СО СТРЕЛКАМИ -->
     <div class="pv-media-wrap">
       <div class="pv-media-container" id="pv-media-container"></div>
       <button class="pv-media-arrow left hidden" id="pv-arrow-prev" onclick="scrollMedia(-1)" aria-label="Предыдущее фото">‹</button>
@@ -330,7 +333,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛКИ -->
+  <!-- МОДАЛКА ДОСТАВКИ -->
   <div class="modal-overlay" id="modal-add-feed" onclick="closeModal(event, 'modal-add-feed')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header"><div class="modal-title" id="feed-modal-title">Новое видео</div><button class="modal-close" onclick="closeModalBtn('modal-add-feed')">✕</button></div>
@@ -369,7 +372,7 @@
       </div>
       <div class="cond-box">
         <div class="cond-title" style="color:var(--green);">Как сделать заказ❓</div>
-        <div class="cond-text">1️⃣ Выбираете товар<br>и способ отправки.<br>2️⃣ Присылаете ссылку<br>выбранного вами товара.<br>3️⃣ Выдаём реквизиты на оплату.<br>4️⃣ Оплачиваете товар.<br>5️⃣ После получения товара, будем<br>признательны за Ваш положительный отзыв 👍<br><br>📌 Отправки за границы РФ нет❗️<br>📌 Пиротехника, макеты гранат<br>пересылке СДЕКом не подлежат❗️<br>❗️ Отправка СДЕКом осуществляется<br>только при 100 % оплате за товар<br>и почтовые расходы, они включают в себя пересып товара и почтовую упаковку (коробка или пакет)❗️<br><br>🚛 Отправка заказанных<br>товаров осуществляется<br>каждый вторник и пятницу 📦</div>
+        <div class="cond-text">1️⃣ Выбираете товар<br>и способ отправки.<br>2️⃣ Присылаете ссылку<br>выбранного вами товара.<br>3️⃣ Выдаём реквизиты на оплату.<br>4️⃣ Оплачиваете товар.<br>5️⃣ После получения товара, будем<br>признательны за Ваш положительный отзыв 👍<br><br>📌 Отправки за границы РФ нет❗️<br>📌 Пиротехника, макеты гранат<br>пересылке СДЕКом не подлежат❗️<br>❗️ Отправка СДЕКом осуществляется<br>только при 100 % оплате за товар<br>и почтовые расходы, они включают в себя пересыл товара и почтовую упаковку (коробка или пакет)❗️<br><br>🚛 Отправка заказанных<br>товаров осуществляется<br>каждый вторник и пятницу 📦</div>
       </div>
       <div class="cond-box">
         <div class="cond-title" style="color:var(--green);">✅ Самовывоз из магазина :</div>
@@ -383,22 +386,26 @@
     </div>
   </div>
 
+  <!-- ВХОД В АДМИНКУ -->
   <div class="modal-overlay" id="modal-admin-login" onclick="closeModal(event, 'modal-admin-login')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header"><div class="modal-title">🔐 ВХОД В АДМИНКУ</div><button class="modal-close" onclick="closeModalBtn('modal-admin-login')">✕</button></div>
       <div id="login-pin-step">
-        <input type="password" id="admin-pin" class="admin-input" placeholder="Введите PIN-код" maxlength="4" inputmode="numeric">
+        <input type="password" id="admin-pin" class="admin-input" placeholder="Введите PIN-код" maxlength="4" inputmode="numeric" autocomplete="off" oninput="onPinInput()" onkeydown="onLoginKey(event,'pin')">
+        <div id="login-error-pin" class="login-error"></div>
         <button class="admin-btn" onclick="checkPin()">Войти по PIN</button>
         <span class="forgot-pin-link" onclick="showForgotPin()">Забыли пин-код?</span>
       </div>
       <div id="login-pass-step" style="display:none;">
-        <input type="password" id="admin-pass" class="admin-input" placeholder="Введите пароль">
+        <input type="password" id="admin-pass" class="admin-input" placeholder="Введите пароль" autocomplete="off" oninput="onPassInput()" onkeydown="onLoginKey(event,'pass')">
+        <div id="login-error-pass" class="login-error"></div>
         <button class="admin-btn" onclick="checkPassword()">Войти по паролю</button>
         <span class="forgot-pin-link" onclick="showPinStep()">Вернуться к PIN</span>
       </div>
     </div>
   </div>
 
+  <!-- РЕДАКТИРОВАНИЕ ТОВАРА -->
   <div class="modal-overlay" id="modal-edit-product" onclick="closeModal(event, 'modal-edit-product')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -439,6 +446,7 @@
     </div>
   </div>
 
+  <!-- МАССОВОЕ ИЗМЕНЕНИЕ ЦЕН -->
   <div class="modal-overlay" id="modal-bulk-price" onclick="closeModal(event, 'modal-bulk-price')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -450,6 +458,7 @@
     </div>
   </div>
 
+  <!-- РЕДАКТИРОВАНИЕ КАТЕГОРИИ -->
   <div class="modal-overlay" id="modal-edit-category" onclick="closeModal(event, 'modal-edit-category')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -467,6 +476,7 @@
     </div>
   </div>
 
+  <!-- ДОБАВЛЕНИЕ / РЕДАКТИРОВАНИЕ ОТЗЫВА -->
   <div class="modal-overlay" id="modal-add-review" onclick="closeModal(event, 'modal-add-review')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -489,6 +499,7 @@
     </div>
   </div>
 
+  <!-- МАССОВОЕ ДОБАВЛЕНИЕ ОТЗЫВОВ -->
   <div class="modal-overlay" id="modal-bulk-review" onclick="closeModal(event, 'modal-bulk-review')">
     <div class="modal-content" onclick="event.stopPropagation()">
       <div class="modal-header">
@@ -505,18 +516,9 @@
 
   <!-- НИЖНЕЕ МЕНЮ -->
   <div class="bottom-nav">
-    <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;">
-      <span class="nav-icon">📦</span><span>Каталог</span>
-    </a>
-    <a href="https://t.me/+u4-8hJ6Xrz5kMzNi" target="_blank" class="nav-item">
-      <span class="nav-icon">✅</span><span>Отзывы</span>
-    </a>
-    <a href="https://t.me/Bunker24_7" target="_blank" class="nav-item">
-      <span class="nav-icon">💬</span><span>Контакты</span>
-    </a>
-    <a href="#" class="nav-item" onclick="openModal('modal-conditions'); return false;">
-      <span class="nav-icon">🚚</span><span>Доставка</span>
-    </a>
+    <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;"><span class="nav-icon">📦</span><span>Каталог</span></a>
+    <a href="#" class="nav-item" onclick="switchView('view-reviews'); return false;"><span class="nav-icon">⭐</span><span>Отзывы</span></a>
+    <a href="https://t.me/Bunker24_7" target="_blank" class="nav-item"><span class="nav-icon">💬</span><span>Связь</span></a>
   </div>
 
   <!-- ЛОГИКА -->
@@ -533,6 +535,22 @@
     const PLACEHOLDER_IMG = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'><rect fill='#151515' width='400' height='300'/><text x='50%' y='50%' fill='#fbbf24' font-family='sans-serif' font-size='24' font-weight='bold' letter-spacing='4' text-anchor='middle' dy='.3em'>БУНКЕР</text></svg>");
     const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
     function imgFallback(el) { el.onerror = null; el.src = PLACEHOLDER_IMG; }
+
+    function bindMultiPicker(input) {
+      if (!input || input._mp) return; input._mp = true; input._files = [];
+      const prev = document.createElement('div'); prev.className = 'pick-prev'; prev._input = input; input.insertAdjacentElement('afterend', prev);
+      input.addEventListener('change', () => {
+        Array.from(input.files).forEach(f => { if (!input._files.some(x => x.name === f.name && x.size === f.size && x.lastModified === f.lastModified)) input._files.push(f); });
+        input.value = ''; renderPicker(input);
+      });
+    }
+    function renderPicker(input) {
+      const prev = input.nextElementSibling; if (!prev || !prev.classList.contains('pick-prev')) return;
+      prev.innerHTML = (input._files || []).map((f, i) => `<div class="pick-item"><span>${esc(f.name)} (${(f.size / 1048576).toFixed(1)} МБ)</span><button type="button" onclick="removePicked(this, ${i})">✕</button></div>`).join('');
+    }
+    function removePicked(btn, i) { const input = btn.closest('.pick-prev')._input; input._files.splice(i, 1); renderPicker(input); }
+    function getPicked(input) { return input._mp ? input._files.slice() : Array.from(input.files || []); }
+    function clearPicked(input) { input.value = ''; if (input._mp) { input._files = []; renderPicker(input); } }
 
     function formatPrice(num) { return !num ? "0 ₽" : parseInt(num).toLocaleString('ru-RU') + ' ₽'; }
     
@@ -584,6 +602,7 @@
       let idx = Math.round(c.scrollLeft / w);
       idx = Math.max(0, Math.min(total - 1, idx + dir));
       c.scrollTo({ left: idx * w, behavior: 'smooth' });
+      // обновим состояние сразу, а потом ещё раз после скролла
       setTimeout(updateMediaNav, 50);
       setTimeout(updateMediaNav, 350);
     }
@@ -782,14 +801,14 @@
       document.getElementById('feed-video-fields').style.display = type === 'video' ? 'block' : 'none';
       document.getElementById('feed-post-fields').style.display = type === 'post' ? 'block' : 'none';
       ['feed-title', 'feed-video-url', 'feed-text'].forEach(i => document.getElementById(i).value = '');
-      document.getElementById('feed-video-file').value = ''; document.getElementById('feed-image-files').value = '';
+      document.getElementById('feed-video-file').value = ''; clearPicked(document.getElementById('feed-image-files'));
       openModal('modal-add-feed');
     }
     function saveFeed() { if (window.saveFeedToDB) window.saveFeedToDB(); }
     function deleteFeed(id) { if (confirm("Удалить из ленты?")) { if (window.deleteFeedFromDB) window.deleteFeedFromDB(id); } }
     function reviewDate(rev) { return rev.date || (rev.timestamp ? new Date(rev.timestamp).toLocaleDateString('ru-RU') : ''); }
     window.renderReviews = function() {
-      const marquee = document.createElement('div'); const fullList = document.getElementById('reviews-list-page');
+      const marquee = document.createElement('div'); /* верхняя лента теперь — видео и посты (renderFeed) */ const fullList = document.getElementById('reviews-list-page');
       if (State.reviews.length === 0) { marquee.innerHTML = '<div class="review-bubble"><div class="review-text">Пока нет отзывов</div></div>'; fullList.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Пока нет отзывов</div>'; return; }
       
       let marqueeHTML = "";
@@ -816,7 +835,8 @@
       fullList.innerHTML = listHTML;
     };
 
-    function openAdminLogin() { 
+    function openAdminLogin() {
+        _loginMsg('pin', ''); _loginMsg('pass', ''); 
         document.getElementById('login-pin-step').style.display = 'block'; 
         document.getElementById('login-pass-step').style.display = 'none'; 
         document.getElementById('admin-pin').value = ''; 
@@ -826,22 +846,29 @@
     function showForgotPin() { document.getElementById('login-pin-step').style.display = 'none'; document.getElementById('login-pass-step').style.display = 'block'; }
     function showPinStep() { document.getElementById('login-pass-step').style.display = 'none'; document.getElementById('login-pin-step').style.display = 'block'; }
     
-    let _loginFails = 0, _loginLockUntil = 0;
-    async function _tryLogin(kind, inputId, wrongMsg) {
-      if (Date.now() < _loginLockUntil) return alert("Слишком много попыток. Подождите " + Math.ceil((_loginLockUntil - Date.now()) / 1000) + " сек.");
-      if (!window.adminLogin) return alert("База данных не подключена. Проверьте интернет и обновите страницу.");
-      const ok = await window.adminLogin(kind, document.getElementById(inputId).value);
-      if (ok === null) return;
-      if (ok) { _loginFails = 0; closeModalBtn('modal-admin-login'); setAdminMode(true); }
-      else {
+    let _loginFails = 0, _loginLockUntil = 0, _loginBusy = false, _passTimer = null;
+    function _loginMsg(kind, text) { const el = document.getElementById('login-error-' + kind); if (el) el.textContent = text || ''; }
+    async function _tryLogin(kind, inputId, wrongMsg, silent) {
+      if (_loginBusy) return;
+      const inp = document.getElementById(inputId); const val = inp.value;
+      if (!val) return;
+      if (Date.now() < _loginLockUntil) { _loginMsg(kind, "Слишком много попыток. Подождите " + Math.ceil((_loginLockUntil - Date.now()) / 1000) + " сек."); return; }
+      if (!window.adminLogin) { _loginMsg(kind, "База данных не подключена. Обновите страницу."); return; }
+      _loginBusy = true;
+      try {
+        const ok = await window.adminLogin(kind, val);
+        if (ok === null) { if (!silent) _loginMsg(kind, window._loginErr || "Нет связи с базой."); return; }
+        if (ok) { _loginFails = 0; _loginMsg('pin', ''); _loginMsg('pass', ''); closeModalBtn('modal-admin-login'); setAdminMode(true); return; }
+        if (silent) return;
         if (++_loginFails >= 5) { _loginFails = 0; _loginLockUntil = Date.now() + 30000; }
-        const inp = document.getElementById(inputId); inp.value = '';
-        alert(wrongMsg);
-        setTimeout(() => { inp.value = ''; inp.focus(); }, 100);
-      }
+        _loginMsg(kind, wrongMsg); inp.value = ''; inp.focus();
+      } finally { _loginBusy = false; }
     }
     function checkPin() { return _tryLogin('pin', 'admin-pin', "Неверный PIN-код!"); }
     function checkPassword() { return _tryLogin('pass', 'admin-pass', "Неверный пароль!"); }
+    function onPinInput() { _loginMsg('pin', ''); if (document.getElementById('admin-pin').value.length === 4) checkPin(); }
+    function onPassInput() { _loginMsg('pass', ''); clearTimeout(_passTimer); _passTimer = setTimeout(() => { if (document.getElementById('admin-pass').value.length >= 4) _tryLogin('pass', 'admin-pass', '', true); }, 700); }
+    function onLoginKey(e, kind) { if (e.key === 'Enter') { e.preventDefault(); kind === 'pin' ? checkPin() : checkPassword(); } }
 
     function setAdminMode(isAdmin) {
       State.isAdmin = isAdmin;
@@ -856,7 +883,7 @@
       const cur = prompt("Введите текущий ПАРОЛЬ для смены ПИН-кода:");
       if (cur === null) return;
       const ok = await window.adminLogin('pass', cur);
-      if (ok === null) return;
+      if (ok === null) return alert(window._loginErr || 'Нет связи с базой.');
       if (!ok) return alert("❌ Неверный пароль!");
       const np = prompt("Введите новый ПИН-код (4 цифры):");
       if (np === null) return;
@@ -869,7 +896,7 @@
       const cur = prompt("Введите текущий ПИН-КОД для смены пароля:");
       if (cur === null) return;
       const ok = await window.adminLogin('pin', cur);
-      if (ok === null) return;
+      if (ok === null) return alert(window._loginErr || 'Нет связи с базой.');
       if (!ok) return alert("❌ Неверный ПИН-код!");
       const np = prompt("Введите новый пароль (минимум 4 символа):");
       if (np === null) return;
@@ -932,7 +959,7 @@
       State.currentEditingProductId = id; const isEdit = id !== null;
       document.getElementById('edit-modal-title').innerText = isEdit ? "Редактировать товар" : "Новый товар"; document.getElementById('edit-delete-btn').style.display = isEdit ? 'block' : 'none';
       const catSelect = document.getElementById('edit-category'); catSelect.innerHTML = State.categories.map(c => `<option value="${esc(c.name)}">${esc(c.name)}</option>`).join('');
-      document.getElementById('edit-product-image-file').value = '';
+      clearPicked(document.getElementById('edit-product-image-file'));
       { const _pe = isEdit ? State.products.find(x => x.id === id) : null; document.getElementById('edit-no-emoji').checked = !!(_pe && _pe.noEmoji); }
       document.getElementById('edit-product-video-file').value = '';
       
@@ -1036,8 +1063,8 @@
       const isEdit = editId !== null;
       
       document.getElementById('review-modal-title').innerText = isEdit ? "Редактировать отзыв" : "Новый отзыв";
-      document.getElementById('add-review-photo').value = ''; 
-      document.getElementById('add-review-video').value = '';
+      clearPicked(document.getElementById('add-review-photo')); 
+      clearPicked(document.getElementById('add-review-video'));
       
       const today = new Date().toISOString().split('T')[0];
 
@@ -1094,10 +1121,11 @@
         <label class="file-input-label" style="padding:6px; font-size:11px; margin-bottom:6px;">📸 Фото/Видео (можно несколько)</label>
         <input type="file" class="bulk-file admin-input" accept="image/*,video/*" multiple style="padding:6px;">
       `;
-      container.appendChild(row);
+      container.appendChild(row); bindMultiPicker(row.querySelector('.bulk-file'));
       container.scrollTop = container.scrollHeight;
     }
 
+    ['add-review-photo', 'add-review-video', 'edit-product-image-file', 'feed-image-files'].forEach(id => bindMultiPicker(document.getElementById(id)));
     window.onload = () => { if (window.Telegram?.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } };
   </script>
 
@@ -1152,6 +1180,7 @@
       }
     }
 
+    // ---------- ДОСТУП АДМИНА (общий для всех устройств, хранится в базе) ----------
     const DEFAULT_PIN = '2026', DEFAULT_PASS = 'бункер';
     async function sha(t) { const b = new TextEncoder().encode('bunker-salt:' + t); const h = await crypto.subtle.digest('SHA-256', b); return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
     const normSecret = (kind, v) => kind === 'pin' ? String(v).trim() : String(v).trim().toLowerCase();
@@ -1161,13 +1190,14 @@
         const st = snap.exists() ? snap.data() : {}; const v = normSecret(kind, value); const h = st[kind + 'Hash'];
         if (h) return (await sha(kind + ':' + v)) === h;
         return v === (kind === 'pin' ? DEFAULT_PIN : DEFAULT_PASS);
-      } catch (e) { alert('Нет связи с базой, войти нельзя: ' + e.message); return null; }
+      } catch (e) { window._loginErr = 'Нет связи с базой, войти нельзя: ' + e.message; return null; }
     };
     window.adminSave = async function(kind, value) {
       try { await withTimeout(_setDoc(doc(db, 'settings', 'admin'), { [kind + 'Hash']: await sha(kind + ':' + normSecret(kind, value)), updatedAt: Date.now() }, { merge: true })); return true; }
       catch (e) { alert('Не удалось сохранить: ' + e.message); return false; }
     };
 
+    // ---------- ЛЕНТА: видео и посты ----------
     window.saveFeedToDB = async function() {
       const type = window.AppState.feedType || 'video'; const title = document.getElementById('feed-title').value.trim();
       if (!title) return alert('Введите заголовок!');
@@ -1185,7 +1215,7 @@
           if (!media) { alert('Выберите видео или вставьте ссылку!'); return; }
         } else {
           text = document.getElementById('feed-text').value.trim();
-          const files = Array.from(document.getElementById('feed-image-files').files); const urls = [];
+          const files = Array.from(getPicked(document.getElementById('feed-image-files'))); const urls = [];
           for (let i = 0; i < files.length; i++) { btn.innerText = 'ЗАГРУЗКА ФОТО ' + (i + 1) + '/' + files.length + '...'; urls.push(await uploadFileToCloudinary(files[i])); }
           media = urls.join(',');
           if (!text && !media) { alert('Добавьте текст или фото!'); return; }
@@ -1248,10 +1278,10 @@
         
         let imageUrls = imageUrlInput ? imageUrlInput.split(',').filter(u=>u.trim()) : [];
         
-        if (fileInputImg.files.length > 0) {
+        if (getPicked(fileInputImg).length > 0) {
           btn.innerText = "ЗАГРУЗКА ФОТО...";
-          for (let i = 0; i < fileInputImg.files.length; i++) {
-             const url = await uploadFileToCloudinary(fileInputImg.files[i]);
+          for (let i = 0; i < getPicked(fileInputImg).length; i++) {
+             const url = await uploadFileToCloudinary(getPicked(fileInputImg)[i]);
              imageUrls.push(url);
           }
         }
@@ -1301,7 +1331,7 @@
       if (!name) return alert("Введите название!");
       const btn = document.getElementById('btn-save-category'); btn.disabled = true; btn.innerText = "СОХРАНЕНИЕ...";
       try {
-        if (fileInput.files.length > 0) { btn.innerText = "ЗАГРУЗКА..."; image = await uploadFileToCloudinary(fileInput.files[0]); btn.innerText = "СОХРАНЕНИЕ..."; }
+        if (getPicked(fileInput).length > 0) { btn.innerText = "ЗАГРУЗКА..."; image = await uploadFileToCloudinary(getPicked(fileInput)[0]); btn.innerText = "СОХРАНЕНИЕ..."; }
         if (window.AppState.currentEditingCategoryId) { await updateDoc(doc(db, "categories", window.AppState.currentEditingCategoryId), { name, image }); } 
         else { await addDoc(collection(db, "categories"), { name, image }); }
         closeModalBtn('modal-edit-category'); await loadAllData();
@@ -1315,8 +1345,8 @@
       const text = document.getElementById('add-review-text').value.trim(); 
       const stars = parseInt(document.getElementById('add-review-stars').value) || 5;
       const dateVal = document.getElementById('add-review-date').value;
-      const photoFiles = document.getElementById('add-review-photo').files;
-      const videoFiles = document.getElementById('add-review-video').files;
+      const photoFiles = getPicked(document.getElementById('add-review-photo'));
+      const videoFiles = getPicked(document.getElementById('add-review-video'));
       const isEdit = window.AppState.currentEditingReviewId !== null;
 
       let dateStr = new Date().toLocaleDateString('ru-RU');
@@ -1378,10 +1408,10 @@
           }
 
           let mediaArr = [];
-          if (fileInput.files.length > 0) {
+          if (getPicked(fileInput).length > 0) {
             btn.innerText = `ЗАГРУЗКА ФАЙЛОВ (${successCount + 1}/${blocks.length})...`;
-            for (let i = 0; i < fileInput.files.length; i++) {
-              mediaArr.push(await uploadFileToCloudinary(fileInput.files[i]));
+            for (let i = 0; i < getPicked(fileInput).length; i++) {
+              mediaArr.push(await uploadFileToCloudinary(getPicked(fileInput)[i]));
             }
           }
 
