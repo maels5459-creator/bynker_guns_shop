@@ -514,6 +514,36 @@
     </div>
   </div>
 
+  <!-- СМЕНА ПИН-КОДА -->
+  <div class="modal-overlay" id="modal-change-pin" onclick="closeModal(event, 'modal-change-pin')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">🔢 Смена ПИН-кода</div>
+        <button class="modal-close" onclick="closeModalBtn('modal-change-pin')">✕</button>
+      </div>
+      <input type="password" id="cp-current-pass" class="admin-input" placeholder="Текущий ПАРОЛЬ (для подтверждения)" autocomplete="off">
+      <input type="password" id="cp-new-pin" class="admin-input" placeholder="Новый ПИН-код (4 цифры)" maxlength="4" inputmode="numeric" autocomplete="off">
+      <input type="password" id="cp-confirm-pin" class="admin-input" placeholder="Повторите новый ПИН-код" maxlength="4" inputmode="numeric" autocomplete="off">
+      <div id="cp-error" class="login-error"></div>
+      <button class="admin-btn" id="cp-submit" onclick="submitChangePin()">💾 СМЕНИТЬ ПИН-КОД</button>
+    </div>
+  </div>
+
+  <!-- СМЕНА ПАРОЛЯ -->
+  <div class="modal-overlay" id="modal-change-pass" onclick="closeModal(event, 'modal-change-pass')">
+    <div class="modal-content" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <div class="modal-title">🔑 Смена пароля</div>
+        <button class="modal-close" onclick="closeModalBtn('modal-change-pass')">✕</button>
+      </div>
+      <input type="password" id="cps-current-pin" class="admin-input" placeholder="Текущий ПИН-код (для подтверждения)" maxlength="4" inputmode="numeric" autocomplete="off">
+      <input type="password" id="cps-new-pass" class="admin-input" placeholder="Новый пароль (мин. 4 символа)" autocomplete="off">
+      <input type="password" id="cps-confirm-pass" class="admin-input" placeholder="Повторите новый пароль" autocomplete="off">
+      <div id="cps-error" class="login-error"></div>
+      <button class="admin-btn" id="cps-submit" onclick="submitChangePassword()">💾 СМЕНИТЬ ПАРОЛЬ</button>
+    </div>
+  </div>
+
   <!-- НИЖНЕЕ МЕНЮ -->
   <div class="bottom-nav">
     <a href="#" class="nav-item active" onclick="switchView('view-main'); return false;">
@@ -611,7 +641,6 @@
       let idx = Math.round(c.scrollLeft / w);
       idx = Math.max(0, Math.min(total - 1, idx + dir));
       c.scrollTo({ left: idx * w, behavior: 'smooth' });
-      // обновим состояние сразу, а потом ещё раз после скролла
       setTimeout(updateMediaNav, 50);
       setTimeout(updateMediaNav, 350);
     }
@@ -667,7 +696,7 @@
       const visibleProducts = State.products.filter(p => !p.hidden);
       if (visibleProducts.length === 0) { container.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Товаров пока нет</div>'; return; }
       const keyOf = c => String(c || '').trim().toLowerCase();
-      const groups = new Map(); // ключ -> { title, items }
+      const groups = new Map();
       sortCategoriesList(State.categories).forEach(cat => { const k = keyOf(cat.name); if (!groups.has(k)) groups.set(k, { title: String(cat.name).trim(), items: [] }); });
       visibleProducts.forEach(p => {
         const k = keyOf(p.category) || 'без раздела';
@@ -715,7 +744,6 @@
       mediaC.innerHTML = mediaHTML;
       mediaC.scrollLeft = 0;
       bindMediaGallery();
-      // пересчёт после отрисовки
       setTimeout(updateMediaNav, 60);
 
       document.getElementById('pv-header-title').innerText = '';
@@ -817,7 +845,7 @@
     function deleteFeed(id) { if (confirm("Удалить из ленты?")) { if (window.deleteFeedFromDB) window.deleteFeedFromDB(id); } }
     function reviewDate(rev) { return rev.date || (rev.timestamp ? new Date(rev.timestamp).toLocaleDateString('ru-RU') : ''); }
     window.renderReviews = function() {
-      const marquee = document.createElement('div'); /* верхняя лента теперь — видео и посты (renderFeed) */ const fullList = document.getElementById('reviews-list-page');
+      const marquee = document.createElement('div'); const fullList = document.getElementById('reviews-list-page');
       if (State.reviews.length === 0) { marquee.innerHTML = '<div class="review-bubble"><div class="review-text">Пока нет отзывов</div></div>'; fullList.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Пока нет отзывов</div>'; return; }
       
       let marqueeHTML = "";
@@ -856,23 +884,75 @@
     function showPinStep() { document.getElementById('login-pass-step').style.display = 'none'; document.getElementById('login-pin-step').style.display = 'block'; }
     
     let _loginFails = 0, _loginLockUntil = 0, _loginBusy = false, _passTimer = null;
-    function _loginMsg(kind, text) { const el = document.getElementById('login-error-' + kind); if (el) el.textContent = text || ''; }
+
+    function _loginMsg(kind, text) {
+      const el = document.getElementById('login-error-' + kind);
+      if (el) el.textContent = text || '';
+    }
+
     async function _tryLogin(kind, inputId, wrongMsg, silent) {
       if (_loginBusy) return;
-      const inp = document.getElementById(inputId); const val = inp.value;
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      const val = inp.value;
       if (!val) return;
-      if (Date.now() < _loginLockUntil) { _loginMsg(kind, "Слишком много попыток. Подождите " + Math.ceil((_loginLockUntil - Date.now()) / 1000) + " сек."); return; }
-      if (!window.adminLogin) { _loginMsg(kind, "База данных не подключена. Обновите страницу."); return; }
+
+      if (Date.now() < _loginLockUntil) {
+        if (!silent) _loginMsg(kind, "Слишком много попыток. Подождите " +
+          Math.ceil((_loginLockUntil - Date.now()) / 1000) + " сек.");
+        return;
+      }
+      if (!window.adminLogin) {
+        if (!silent) {
+          _loginMsg(kind, "База данных не подключена. Обновите страницу.");
+          if (inp.value === val) inp.value = '';
+        }
+        return;
+      }
+
       _loginBusy = true;
       try {
-        const ok = await window.adminLogin(kind, val);
-        if (ok === null) { if (!silent) _loginMsg(kind, window._loginErr || "Нет связи с базой."); return; }
-        if (ok) { _loginFails = 0; _loginMsg('pin', ''); _loginMsg('pass', ''); closeModalBtn('modal-admin-login'); setAdminMode(true); return; }
+        let ok = null;
+        try { ok = await window.adminLogin(kind, val); }
+        catch (e) { window._loginErr = e.message || String(e); }
+
+        if (ok === true) {
+          _loginFails = 0; _loginLockUntil = 0;
+          _loginMsg('pin', ''); _loginMsg('pass', '');
+          closeModalBtn('modal-admin-login');
+          setAdminMode(true);
+          return;
+        }
+
+        // ❗ Чистим поле ТОЛЬКО если пользователь ничего нового не ввёл
+        if (inp.value === val) inp.value = '';
+
         if (silent) return;
-        if (++_loginFails >= 5) { _loginFails = 0; _loginLockUntil = Date.now() + 30000; }
-        _loginMsg(kind, wrongMsg); inp.value = ''; inp.focus();
-      } finally { _loginBusy = false; }
+
+        if (ok === null) {
+          _loginMsg(kind, window._loginErr || "Нет связи с базой. Проверьте интернет.");
+          inp.focus();
+          return;
+        }
+
+        _loginFails++;
+        if (_loginFails >= 5) {
+          _loginFails = 0;
+          _loginLockUntil = Date.now() + 30000;
+          _loginMsg(kind, "Слишком много попыток. Подождите 30 секунд.");
+          return;
+        }
+        _loginMsg(kind, wrongMsg + " (" + _loginFails + "/5)");
+        inp.focus();
+      } finally {
+        _loginBusy = false;
+        // ❗ Если пользователь успел напечатать новый PIN, пока шёл запрос — повторяем
+        if (inp.value && inp.value !== val && inp.value.length === 4 && kind === 'pin' && !silent) {
+          setTimeout(() => checkPin(), 100);
+        }
+      }
     }
+
     function checkPin() { return _tryLogin('pin', 'admin-pin', "Неверный PIN-код!"); }
     function checkPassword() { return _tryLogin('pass', 'admin-pass', "Неверный пароль!"); }
     function onPinInput() { _loginMsg('pin', ''); if (document.getElementById('admin-pin').value.length === 4) checkPin(); }
@@ -887,30 +967,88 @@
       renderMainScreen(); if (window.renderFeed) renderFeed();
     }
 
-    async function changePin() {
-      if (!window.adminLogin) return alert("База данных не подключена.");
-      const cur = prompt("Введите текущий ПАРОЛЬ для смены ПИН-кода:");
-      if (cur === null) return;
-      const ok = await window.adminLogin('pass', cur);
-      if (ok === null) return alert(window._loginErr || 'Нет связи с базой.');
-      if (!ok) return alert("❌ Неверный пароль!");
-      const np = prompt("Введите новый ПИН-код (4 цифры):");
-      if (np === null) return;
-      if (!/^\d{4}$/.test(np.trim())) return alert("❌ ПИН-код должен состоять из 4 цифр!");
-      if (await window.adminSave('pin', np)) alert("✅ ПИН-код изменён на всех устройствах!");
+    /* ---------- СМЕНА PIN (через модалку) ---------- */
+    function changePin() {
+      document.getElementById('cp-current-pass').value = '';
+      document.getElementById('cp-new-pin').value = '';
+      document.getElementById('cp-confirm-pin').value = '';
+      document.getElementById('cp-error').textContent = '';
+      openModal('modal-change-pin');
+      setTimeout(() => document.getElementById('cp-current-pass').focus(), 150);
     }
 
-    async function changePassword() {
-      if (!window.adminLogin) return alert("База данных не подключена.");
-      const cur = prompt("Введите текущий ПИН-КОД для смены пароля:");
-      if (cur === null) return;
-      const ok = await window.adminLogin('pin', cur);
-      if (ok === null) return alert(window._loginErr || 'Нет связи с базой.');
-      if (!ok) return alert("❌ Неверный ПИН-код!");
-      const np = prompt("Введите новый пароль (минимум 4 символа):");
-      if (np === null) return;
-      if (np.trim().length < 4) return alert("❌ Пароль слишком короткий!");
-      if (await window.adminSave('pass', np)) alert("✅ Пароль изменён на всех устройствах!");
+    async function submitChangePin() {
+      const cur  = document.getElementById('cp-current-pass').value;
+      const np   = document.getElementById('cp-new-pin').value.trim();
+      const conf = document.getElementById('cp-confirm-pin').value.trim();
+      const errEl = document.getElementById('cp-error');
+      const btn = document.getElementById('cp-submit');
+
+      errEl.textContent = '';
+      if (!cur)                      { errEl.textContent = 'Введите текущий пароль'; return; }
+      if (!/^\d{4}$/.test(np))       { errEl.textContent = 'ПИН-код — ровно 4 цифры'; return; }
+      if (np !== conf)               { errEl.textContent = 'ПИН-коды не совпадают'; return; }
+      if (!window.adminLogin)        { errEl.textContent = 'База данных не подключена'; return; }
+
+      btn.disabled = true; const orig = btn.innerText; btn.innerText = 'ПРОВЕРКА...';
+      try {
+        const ok = await window.adminLogin('pass', cur);
+        if (ok === null) { errEl.textContent = window._loginErr || 'Нет связи с базой'; return; }
+        if (!ok)         { errEl.textContent = '❌ Неверный пароль'; return; }
+        btn.innerText = 'СОХРАНЕНИЕ...';
+        if (await window.adminSave('pin', np)) {
+          closeModalBtn('modal-change-pin');
+          setTimeout(() => alert('✅ ПИН-код изменён!'), 100);
+        } else {
+          errEl.textContent = 'Не удалось сохранить ПИН';
+        }
+      } catch (e) {
+        errEl.textContent = 'Ошибка: ' + (e.message || e);
+      } finally {
+        btn.disabled = false; btn.innerText = orig;
+      }
+    }
+
+    /* ---------- СМЕНА ПАРОЛЯ (через модалку) ---------- */
+    function changePassword() {
+      document.getElementById('cps-current-pin').value = '';
+      document.getElementById('cps-new-pass').value = '';
+      document.getElementById('cps-confirm-pass').value = '';
+      document.getElementById('cps-error').textContent = '';
+      openModal('modal-change-pass');
+      setTimeout(() => document.getElementById('cps-current-pin').focus(), 150);
+    }
+
+    async function submitChangePassword() {
+      const cur  = document.getElementById('cps-current-pin').value.trim();
+      const np   = document.getElementById('cps-new-pass').value.trim();
+      const conf = document.getElementById('cps-confirm-pass').value.trim();
+      const errEl = document.getElementById('cps-error');
+      const btn = document.getElementById('cps-submit');
+
+      errEl.textContent = '';
+      if (!/^\d{4}$/.test(cur)) { errEl.textContent = 'Введите текущий ПИН (4 цифры)'; return; }
+      if (np.length < 4)        { errEl.textContent = 'Пароль — минимум 4 символа'; return; }
+      if (np !== conf)          { errEl.textContent = 'Пароли не совпадают'; return; }
+      if (!window.adminLogin)   { errEl.textContent = 'База данных не подключена'; return; }
+
+      btn.disabled = true; const orig = btn.innerText; btn.innerText = 'ПРОВЕРКА...';
+      try {
+        const ok = await window.adminLogin('pin', cur);
+        if (ok === null) { errEl.textContent = window._loginErr || 'Нет связи с базой'; return; }
+        if (!ok)         { errEl.textContent = '❌ Неверный ПИН-код'; return; }
+        btn.innerText = 'СОХРАНЕНИЕ...';
+        if (await window.adminSave('pass', np)) {
+          closeModalBtn('modal-change-pass');
+          setTimeout(() => alert('✅ Пароль изменён!'), 100);
+        } else {
+          errEl.textContent = 'Не удалось сохранить пароль';
+        }
+      } catch (e) {
+        errEl.textContent = 'Ошибка: ' + (e.message || e);
+      } finally {
+        btn.disabled = false; btn.innerText = orig;
+      }
     }
 
     function switchAdminTab(tab) {
