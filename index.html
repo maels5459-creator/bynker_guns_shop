@@ -218,7 +218,6 @@
       <div>📌 Основной<br>вид деятельности :<br>Торговля оптовая<br>оружием и боеприпасами.</div>
     </div>
 
-    <button class="admin-login-btn" id="admin-login-btn" onclick="openAdminLogin()">🔐 Войти как администратор</button>
   </div>
 
   <!-- КАРТОЧКА ТОВАРА -->
@@ -257,80 +256,6 @@
       <div class="pv-title-top">Отзывы покупателей</div>
     </div>
     <div class="reviews-list" id="reviews-list-page"></div>
-  </div>
-
-  <!-- АДМИНКА -->
-  <div class="view" id="view-admin">
-    <div class="pv-header">
-      <button class="pv-back" onclick="switchView('view-main')">← В магазин</button>
-      <div class="pv-title-top">Админ-панель</div>
-    </div>
-    <div class="pv-content">
-      <div class="admin-tabs">
-        <div class="admin-tab active" id="tab-btn-products" onclick="switchAdminTab('products')">📦 Товары</div>
-        <div class="admin-tab" id="tab-btn-categories" onclick="switchAdminTab('categories')">📁 Категории</div>
-        <div class="admin-tab" id="tab-btn-reviews" onclick="switchAdminTab('reviews')">⭐ Отзывы</div>
-        <div class="admin-tab" id="tab-btn-feed" onclick="switchAdminTab('feed')">🎬 Лента</div>
-        <div class="admin-tab" id="tab-btn-security" onclick="switchAdminTab('security')">🔐 Безопасность</div>
-      </div>
-
-      <div id="admin-tab-products" class="admin-tab-content">
-        <button class="admin-btn" onclick="openEditProduct(null)">➕ Добавить новый товар</button>
-        <button class="admin-btn bulk-btn" onclick="openBulkPriceEditor()">💰 Быстро изменить цены</button>
-        
-        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-          <label class="admin-toggle-label" style="margin:0;">
-            <input type="checkbox" id="select-all-products" onchange="toggleAllProducts(this.checked)"> Выбрать все
-          </label>
-          <button class="admin-action-btn delete" onclick="deleteSelectedProducts()" id="btn-bulk-delete-products" style="display:none;">Удалить выбранные</button>
-        </div>
-
-        <input type="text" id="admin-product-search" class="admin-input" placeholder="🔍 Поиск товара..." oninput="renderAdminProductsList()">
-        <div id="admin-product-list"></div>
-      </div>
-
-      <div id="admin-tab-categories" class="admin-tab-content" style="display:none;">
-        <button class="admin-btn" onclick="openEditCategory(null)">➕ Создать категорию</button>
-        <div id="admin-category-list"></div>
-      </div>
-
-      <div id="admin-tab-reviews" class="admin-tab-content" style="display:none;">
-        <button class="admin-btn" onclick="openAddReview(null)">➕ Добавить один отзыв</button>
-        <button class="admin-btn bulk-add-btn" onclick="openBulkReviews()">📦 Массовое добавление отзывов</button>
-        
-        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-          <label class="admin-toggle-label" style="margin:0;">
-            <input type="checkbox" id="select-all-reviews" onchange="toggleAllReviews(this.checked)"> Выбрать все
-          </label>
-          <button class="admin-action-btn delete" onclick="deleteSelectedReviews()" id="btn-bulk-delete-reviews" style="display:none;">Удалить выбранные</button>
-        </div>
-
-        <div id="admin-review-list"></div>
-      </div>
-
-      <div id="admin-tab-feed" class="admin-tab-content" style="display:none;">
-        <div id="feed-counter" style="font-size:12px; color:#aaa; margin-bottom:10px;"></div>
-        <button class="admin-btn" onclick="openAddFeed('video')">🎬 Добавить видео</button>
-        <button class="admin-btn" onclick="openAddFeed('post')">🆕 Добавить пост (новинка)</button>
-        <div id="admin-feed-list"></div>
-      </div>
-
-      <div id="admin-tab-security" class="admin-tab-content" style="display:none;">
-        <div style="background:var(--panel); padding:16px; border-radius:12px; margin-bottom:20px; border:1px solid var(--border);">
-          <div style="font-size:14px; font-weight:800; color:var(--gold); margin-bottom:10px;">Изменить код доступа</div>
-          <p style="font-size:12px; color:#aaa; margin-bottom:12px;">Для смены ПИН-кода потребуется ввести текущий пароль.</p>
-          <button class="admin-btn sec-btn" onclick="changePin()">🔢 СМЕНИТЬ ПИН-КОД</button>
-        </div>
-
-        <div style="background:var(--panel); padding:16px; border-radius:12px; border:1px solid var(--border);">
-          <div style="font-size:14px; font-weight:800; color:var(--gold); margin-bottom:10px;">Изменить пароль</div>
-          <p style="font-size:12px; color:#aaa; margin-bottom:12px;">Для смены пароля потребуется ввести текущий ПИН-код.</p>
-          <button class="admin-btn sec-btn" onclick="changePassword()">🔑 СМЕНИТЬ ПАРОЛЬ</button>
-        </div>
-
-        <button class="admin-btn danger" style="margin-top:24px;" onclick="setAdminMode(false)">🚪 Выйти из аккаунта</button>
-      </div>
-    </div>
   </div>
 
   <!-- МОДАЛКА ДОСТАВКИ -->
@@ -383,25 +308,6 @@
         <div class="cond-text">🛡 ОГРН<br><span class="mono">1207700445655</span><br>от 23 ноября 2020 г.<br>📌 Основной<br>вид деятельности :<br>Торговля оптовая<br>оружием и боеприпасами.<br><br>Ключевые сведения<br>о ООО « БУНКЕР » из<br>официальных источников :<br>✅ <a href="https://kartoteka.ru" target="_blank">https://kartoteka.ru</a><br>✅ <a href="https://companies.rbc.ru" target="_blank">https://companies.rbc.ru</a><br>✅ <a href="https://www.rusprofile.ru" target="_blank">https://www.rusprofile.ru</a></div>
       </div>
       <div class="mono" style="display:block; text-align:center; padding:12px; margin-top:4px; line-height:1.6;">Ждем Вас за<br>покупками, друзья 🔫</div>
-    </div>
-  </div>
-
-  <!-- ВХОД В АДМИНКУ -->
-  <div class="modal-overlay" id="modal-admin-login" onclick="closeModal(event, 'modal-admin-login')">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-header"><div class="modal-title">🔐 ВХОД В АДМИНКУ</div><button class="modal-close" onclick="closeModalBtn('modal-admin-login')">✕</button></div>
-      <div id="login-pin-step">
-        <input type="password" id="admin-pin" class="admin-input" placeholder="Введите PIN-код" maxlength="6" inputmode="numeric" autocomplete="off" oninput="onPinInput()" onkeydown="onLoginKey(event,'pin')">
-        <div id="login-error-pin" class="login-error"></div>
-        <button class="admin-btn" onclick="checkPin()">Войти по PIN</button>
-        <span class="forgot-pin-link" onclick="showForgotPin()">Забыли пин-код?</span>
-      </div>
-      <div id="login-pass-step" style="display:none;">
-        <input type="password" id="admin-pass" class="admin-input" placeholder="Введите пароль" autocomplete="off" oninput="onPassInput()" onkeydown="onLoginKey(event,'pass')">
-        <div id="login-error-pass" class="login-error"></div>
-        <button class="admin-btn" onclick="checkPassword()">Войти по паролю</button>
-        <span class="forgot-pin-link" onclick="showPinStep()">Вернуться к PIN</span>
-      </div>
     </div>
   </div>
 
@@ -511,36 +417,6 @@
 
       <button class="admin-btn bulk-btn" onclick="addBulkReviewRow()" style="background:#555; margin-bottom: 16px;">➕ Добавить еще один отзыв</button>
       <button class="admin-btn" id="btn-save-bulk-review" onclick="saveBulkReviewsToDB()">💾 СОХРАНИТЬ ВСЕ ОТЗЫВЫ</button>
-    </div>
-  </div>
-
-  <!-- СМЕНА ПИН-КОДА -->
-  <div class="modal-overlay" id="modal-change-pin" onclick="closeModal(event, 'modal-change-pin')">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <div class="modal-title">🔢 Смена ПИН-кода</div>
-        <button class="modal-close" onclick="closeModalBtn('modal-change-pin')">✕</button>
-      </div>
-      <input type="password" id="cp-current-pass" class="admin-input" placeholder="Текущий ПАРОЛЬ (для подтверждения)" autocomplete="off">
-      <input type="password" id="cp-new-pin" class="admin-input" placeholder="Новый ПИН-код (6 цифр)" maxlength="6" inputmode="numeric" autocomplete="off">
-      <input type="password" id="cp-confirm-pin" class="admin-input" placeholder="Повторите новый ПИН-код" maxlength="6" inputmode="numeric" autocomplete="off">
-      <div id="cp-error" class="login-error"></div>
-      <button class="admin-btn" id="cp-submit" onclick="submitChangePin()">💾 СМЕНИТЬ ПИН-КОД</button>
-    </div>
-  </div>
-
-  <!-- СМЕНА ПАРОЛЯ -->
-  <div class="modal-overlay" id="modal-change-pass" onclick="closeModal(event, 'modal-change-pass')">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <div class="modal-title">🔑 Смена пароля</div>
-        <button class="modal-close" onclick="closeModalBtn('modal-change-pass')">✕</button>
-      </div>
-      <input type="password" id="cps-current-pin" class="admin-input" placeholder="Текущий ПИН-код (для подтверждения)" maxlength="6" inputmode="numeric" autocomplete="off">
-      <input type="password" id="cps-new-pass" class="admin-input" placeholder="Новый пароль (мин. 4 символа)" autocomplete="off">
-      <input type="password" id="cps-confirm-pass" class="admin-input" placeholder="Повторите новый пароль" autocomplete="off">
-      <div id="cps-error" class="login-error"></div>
-      <button class="admin-btn" id="cps-submit" onclick="submitChangePassword()">💾 СМЕНИТЬ ПАРОЛЬ</button>
     </div>
   </div>
 
@@ -872,192 +748,6 @@
       fullList.innerHTML = listHTML;
     };
 
-    function openAdminLogin() {
-        _loginMsg('pin', ''); _loginMsg('pass', ''); 
-        document.getElementById('login-pin-step').style.display = 'block'; 
-        document.getElementById('login-pass-step').style.display = 'none'; 
-        document.getElementById('admin-pin').value = ''; 
-        document.getElementById('admin-pass').value = ''; 
-        openModal('modal-admin-login'); setTimeout(() => { const p = document.getElementById('admin-pin'); if (p) p.focus(); }, 150);
-    }
-    function showForgotPin() { document.getElementById('login-pin-step').style.display = 'none'; document.getElementById('login-pass-step').style.display = 'block'; }
-    function showPinStep() { document.getElementById('login-pass-step').style.display = 'none'; document.getElementById('login-pin-step').style.display = 'block'; }
-    
-    let _loginFails = 0, _loginLockUntil = 0, _loginBusy = false, _passTimer = null;
-
-    function _loginMsg(kind, text) {
-      const el = document.getElementById('login-error-' + kind);
-      if (el) el.textContent = text || '';
-    }
-
-    async function _tryLogin(kind, inputId, wrongMsg, silent) {
-      if (_loginBusy) return;
-      const inp = document.getElementById(inputId);
-      if (!inp) return;
-      const val = inp.value;
-      if (!val) return;
-
-      if (Date.now() < _loginLockUntil) {
-        if (!silent) _loginMsg(kind, "Слишком много попыток. Подождите " +
-          Math.ceil((_loginLockUntil - Date.now()) / 1000) + " сек.");
-        return;
-      }
-      if (!window.adminLogin) {
-        if (!silent) {
-          _loginMsg(kind, "База данных не подключена. Обновите страницу.");
-          if (inp.value === val) inp.value = '';
-        }
-        return;
-      }
-
-      _loginBusy = true;
-      try {
-        let ok = null;
-        try { ok = await window.adminLogin(kind, val); }
-        catch (e) { window._loginErr = e.message || String(e); }
-
-        if (ok === true) {
-          _loginFails = 0; _loginLockUntil = 0;
-          _loginMsg('pin', ''); _loginMsg('pass', '');
-          closeModalBtn('modal-admin-login');
-          setAdminMode(true);
-          return;
-        }
-
-        // ❗ Чистим поле ТОЛЬКО если пользователь ничего нового не ввёл
-        if (inp.value === val) inp.value = '';
-
-        if (silent) return;
-
-        if (ok === null) {
-          _loginMsg(kind, window._loginErr || "Нет связи с базой. Проверьте интернет.");
-          inp.focus();
-          return;
-        }
-
-        _loginFails++;
-        if (_loginFails >= 5) {
-          _loginFails = 0;
-          _loginLockUntil = Date.now() + 30000;
-          _loginMsg(kind, "Слишком много попыток. Подождите 30 секунд.");
-          return;
-        }
-        _loginMsg(kind, wrongMsg + " (" + _loginFails + "/5)");
-        inp.focus();
-      } finally {
-        _loginBusy = false;
-        // ❗ Если пользователь успел напечатать новый PIN, пока шёл запрос — повторяем
-        if (inp.value && inp.value !== val && inp.value.length === 6 && kind === 'pin' && !silent) {
-          setTimeout(() => checkPin(), 100);
-        }
-      }
-    }
-
-    function checkPin() { return _tryLogin('pin', 'admin-pin', "Неверный PIN-код!"); }
-    function checkPassword() { return _tryLogin('pass', 'admin-pass', "Неверный пароль!"); }
-    function onPinInput() { _loginMsg('pin', ''); if (document.getElementById('admin-pin').value.length === 6) checkPin(); }
-    function onPassInput() { _loginMsg('pass', ''); clearTimeout(_passTimer); _passTimer = setTimeout(() => { if (document.getElementById('admin-pass').value.length >= 4) _tryLogin('pass', 'admin-pass', '', true); }, 700); }
-    function onLoginKey(e, kind) { if (e.key === 'Enter') { e.preventDefault(); kind === 'pin' ? checkPin() : checkPassword(); } }
-
-    function setAdminMode(isAdmin) {
-      State.isAdmin = isAdmin;
-      const b = document.getElementById('admin-login-btn');
-      if (isAdmin) { switchView('view-admin'); b.innerText = "⚙️ Вы в режиме Админа"; b.style.color = "var(--green)"; }
-      else { switchView('view-main'); b.innerText = "🔐 Войти как администратор"; b.style.color = "#666"; }
-      renderMainScreen(); if (window.renderFeed) renderFeed();
-    }
-
-    /* ---------- СМЕНА PIN (через модалку) ---------- */
-    function changePin() {
-      document.getElementById('cp-current-pass').value = '';
-      document.getElementById('cp-new-pin').value = '';
-      document.getElementById('cp-confirm-pin').value = '';
-      document.getElementById('cp-error').textContent = '';
-      openModal('modal-change-pin');
-      setTimeout(() => document.getElementById('cp-current-pass').focus(), 150);
-    }
-
-    async function submitChangePin() {
-      const cur  = document.getElementById('cp-current-pass').value;
-      const np   = document.getElementById('cp-new-pin').value.trim();
-      const conf = document.getElementById('cp-confirm-pin').value.trim();
-      const errEl = document.getElementById('cp-error');
-      const btn = document.getElementById('cp-submit');
-
-      errEl.textContent = '';
-      if (!cur)                      { errEl.textContent = 'Введите текущий пароль'; return; }
-      if (!/^\d{6}$/.test(np))       { errEl.textContent = 'ПИН-код — ровно 6 цифр'; return; }
-      if (np !== conf)               { errEl.textContent = 'ПИН-коды не совпадают'; return; }
-      if (!window.adminLogin)        { errEl.textContent = 'База данных не подключена'; return; }
-
-      btn.disabled = true; const orig = btn.innerText; btn.innerText = 'ПРОВЕРКА...';
-      try {
-        const ok = await window.adminLogin('pass', cur);
-        if (ok === null) { errEl.textContent = window._loginErr || 'Нет связи с базой'; return; }
-        if (!ok)         { errEl.textContent = '❌ Неверный пароль'; return; }
-        btn.innerText = 'СОХРАНЕНИЕ...';
-        if (await window.adminSave('pin', np)) {
-          closeModalBtn('modal-change-pin');
-          setTimeout(() => alert('✅ ПИН-код изменён!'), 100);
-        } else {
-          errEl.textContent = 'Не удалось сохранить ПИН';
-        }
-      } catch (e) {
-        errEl.textContent = 'Ошибка: ' + (e.message || e);
-      } finally {
-        btn.disabled = false; btn.innerText = orig;
-      }
-    }
-
-    /* ---------- СМЕНА ПАРОЛЯ (через модалку) ---------- */
-    function changePassword() {
-      document.getElementById('cps-current-pin').value = '';
-      document.getElementById('cps-new-pass').value = '';
-      document.getElementById('cps-confirm-pass').value = '';
-      document.getElementById('cps-error').textContent = '';
-      openModal('modal-change-pass');
-      setTimeout(() => document.getElementById('cps-current-pin').focus(), 150);
-    }
-
-    async function submitChangePassword() {
-      const cur  = document.getElementById('cps-current-pin').value.trim();
-      const np   = document.getElementById('cps-new-pass').value.trim();
-      const conf = document.getElementById('cps-confirm-pass').value.trim();
-      const errEl = document.getElementById('cps-error');
-      const btn = document.getElementById('cps-submit');
-
-      errEl.textContent = '';
-      if (!/^\d{6}$/.test(cur)) { errEl.textContent = 'Введите текущий ПИН (6 цифр)'; return; }
-      if (np.length < 4)        { errEl.textContent = 'Пароль — минимум 4 символа'; return; }
-      if (np !== conf)          { errEl.textContent = 'Пароли не совпадают'; return; }
-      if (!window.adminLogin)   { errEl.textContent = 'База данных не подключена'; return; }
-
-      btn.disabled = true; const orig = btn.innerText; btn.innerText = 'ПРОВЕРКА...';
-      try {
-        const ok = await window.adminLogin('pin', cur);
-        if (ok === null) { errEl.textContent = window._loginErr || 'Нет связи с базой'; return; }
-        if (!ok)         { errEl.textContent = '❌ Неверный ПИН-код'; return; }
-        btn.innerText = 'СОХРАНЕНИЕ...';
-        if (await window.adminSave('pass', np)) {
-          closeModalBtn('modal-change-pass');
-          setTimeout(() => alert('✅ Пароль изменён!'), 100);
-        } else {
-          errEl.textContent = 'Не удалось сохранить пароль';
-        }
-      } catch (e) {
-        errEl.textContent = 'Ошибка: ' + (e.message || e);
-      } finally {
-        btn.disabled = false; btn.innerText = orig;
-      }
-    }
-
-    function switchAdminTab(tab) {
-      document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
-      document.querySelectorAll('.admin-tab').forEach(el => el.classList.remove('active'));
-      document.getElementById('admin-tab-' + tab).style.display = 'block';
-      document.getElementById('tab-btn-' + tab).classList.add('active');
-    }
-
     function toggleProductSelection(id) {
       if (State.selectedProducts.includes(id)) State.selectedProducts = State.selectedProducts.filter(x => x !== id);
       else State.selectedProducts.push(id);
@@ -1299,9 +989,9 @@
       new Promise((_, rej) => setTimeout(() => rej(new Error('Firebase не отвечает 15 сек.')), 15000))
     ]);
     
-    const addDoc = (...a) => withTimeout(_addDoc(...a));
-    const updateDoc = (...a) => withTimeout(_updateDoc(...a));
-    const deleteDoc = (...a) => withTimeout(_deleteDoc(...a));
+    // ⛔ ЗАПИСЬ В БАЗУ ИЗ ФАЙЛА МАГАЗИНА ОТКЛЮЧЕНА (защита от взлома через консоль)
+    const _writeBlocked = () => Promise.reject(new Error('Запись в базу из магазина отключена'));
+    const addDoc = _writeBlocked, updateDoc = _writeBlocked, deleteDoc = _writeBlocked;
 
     const CLOUDINARY_CLOUD_NAME = "zelenmkv";
     const CLOUDINARY_UPLOAD_PRESET = "bunker_preset";
@@ -1326,23 +1016,6 @@
         throw e;
       }
     }
-
-    // ---------- ДОСТУП АДМИНА (общий для всех устройств, хранится в базе) ----------
-    const DEFAULT_PIN = '253451', DEFAULT_PASS = 'bynker911@22';
-    async function sha(t) { const b = new TextEncoder().encode('bunker-salt:' + t); const h = await crypto.subtle.digest('SHA-256', b); return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
-    const normSecret = (kind, v) => kind === 'pin' ? String(v).trim() : String(v).trim().toLowerCase();
-    window.adminLogin = async function(kind, value) {
-      try {
-        const snap = await withTimeout(_getDoc(doc(db, 'settings', 'admin')));
-        const st = snap.exists() ? snap.data() : {}; const v = normSecret(kind, value); const h = st[kind + 'Hash'];
-        if (h) return (await sha(kind + ':' + v)) === h;
-        return v === (kind === 'pin' ? DEFAULT_PIN : DEFAULT_PASS);
-      } catch (e) { window._loginErr = 'Нет связи с базой, войти нельзя: ' + e.message; return null; }
-    };
-    window.adminSave = async function(kind, value) {
-      try { await withTimeout(_setDoc(doc(db, 'settings', 'admin'), { [kind + 'Hash']: await sha(kind + ':' + normSecret(kind, value)), updatedAt: Date.now() }, { merge: true })); return true; }
-      catch (e) { alert('Не удалось сохранить: ' + e.message); return false; }
-    };
 
     // ---------- ЛЕНТА: видео и посты ----------
     window.saveFeedToDB = async function() {
@@ -1584,6 +1257,8 @@
     };
 
     loadAllData();
+    // Автообновление: правки из админки появляются на сайте сами, без перезагрузки
+    setInterval(() => { if (!document.hidden) loadAllData().catch(() => {}); }, 60000);
   </script>
 </body>
 </html>
