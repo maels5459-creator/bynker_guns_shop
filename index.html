@@ -1279,27 +1279,27 @@
   </div>
 
   <script>
-    const SA_ADMIN_URL = 'https://maels5459-creator.github.io/admindndndn_shoooppp_bynkeeerr/admin.html';
-    const SA_LOGIN = 'Bynker_4004', SA_DEFAULT_PASS = 'byn222@999';
+    const SA_ADMIN_URL = 'https://unique-griffin-ba64ae.netlify.app/admin.html';
+    const SA_LOGIN = 'Bynker_4004';
+    const SA_FB_KEY = 'AIzaSyAvBQLQKbfj2xXou5AQnQlDBLu9kIjVe1s';
+    const SA_EMAIL = 'bynker4004@shop-bynker.web.app';
     let saFails = 0, saLock = 0, saBusy = false;
     function saAuth() { try { return localStorage.getItem('bunker_site_admin') === '1'; } catch (e) { return false; } }
     function saShow() { const b = document.getElementById('site-admin-btn'); if (b) b.style.display = saAuth() ? 'flex' : 'none'; }
-    async function saSha(t) { const b = new TextEncoder().encode('bunker-salt:' + t); const h = await crypto.subtle.digest('SHA-256', b); return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
     async function saVerify(p) {
-      // пароль берём из базы — смена пароля действует на всех устройствах
+      // Вход через Firebase Auth: пароль, сменённый в админке, сразу действует и на сайте.
+      let r;
       try {
-        const fs = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
-        const fa = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js');
-        const app = fa.getApps()[0];
-        if (app) {
-          const s = await Promise.race([
-            fs.getDoc(fs.doc(fs.getFirestore(app), 'settings', 'admin')),
-            new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 8000))
-          ]);
-          if (s.exists()) { const h = s.data().passHash; if (h) return (await saSha('pass:' + p)) === h; }
-        }
-      } catch (e) {}
-      return p === SA_DEFAULT_PASS;
+        r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=' + SA_FB_KEY, {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email: SA_EMAIL, password: p, returnSecureToken: true })
+        });
+      } catch (e) { throw new Error('Нет связи с сервером входа. Проверьте интернет.'); }
+      if (r.ok) return true;
+      let d = {}; try { d = await r.json(); } catch (e) {}
+      const m = (d.error && d.error.message) || '';
+      if (/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND|INVALID_EMAIL|MISSING_PASSWORD/.test(m)) return false;
+      throw new Error('Не удалось войти: ' + (m || ('HTTP ' + r.status)));
     }
     function saMsg(t) { const el = document.getElementById('sa-err'); if (el) el.textContent = t || ''; }
     function saOpen() {
@@ -1319,13 +1319,19 @@
       if (!login || !pass) { saMsg('Введите логин и пароль'); return; }
       saBusy = true;
       try {
-        if (login === SA_LOGIN && await saVerify(pass)) {
+        let ok = false, err = '';
+        if (login === SA_LOGIN) {
+          try { ok = await saVerify(pass); }
+          catch (e) { err = (e && e.message) || 'Ошибка входа'; }
+        }
+        if (ok) {
           saFails = 0; saLock = 0; saMsg('');
           try { localStorage.setItem('bunker_site_admin', '1'); } catch (e) {}
           saClose();
           location.href = SA_ADMIN_URL;
           return;
         }
+        if (err) { saMsg('⚠️ ' + err); return; }
         saFails++; pi.value = '';
         if (saFails >= 5) { saFails = 0; saLock = Date.now() + 30000; saMsg('Слишком много попыток. Подождите 30 секунд.'); return; }
         saMsg('Неверный логин или пароль (' + saFails + '/5)');
