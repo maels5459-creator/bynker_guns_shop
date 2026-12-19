@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>БУНКЕР — Админ-панель</title>
+<title>БУНКЕР</title>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
@@ -258,80 +258,6 @@
     <div class="reviews-list" id="reviews-list-page"></div>
   </div>
 
-  <!-- АДМИНКА -->
-  <div class="view" id="view-admin">
-    <div class="pv-header">
-      <button class="pv-back" onclick="location.href='https://maels5459-creator.github.io/bynker_guns_shop/'">← На сайт</button>
-      <div class="pv-title-top">Админ-панель</div>
-    </div>
-    <div class="pv-content">
-      <div class="admin-tabs">
-        <div class="admin-tab active" id="tab-btn-products" onclick="switchAdminTab('products')">📦 Товары</div>
-        <div class="admin-tab" id="tab-btn-categories" onclick="switchAdminTab('categories')">📁 Категории</div>
-        <div class="admin-tab" id="tab-btn-reviews" onclick="switchAdminTab('reviews')">⭐ Отзывы</div>
-        <div class="admin-tab" id="tab-btn-feed" onclick="switchAdminTab('feed')">🎬 Лента</div>
-        <div class="admin-tab" id="tab-btn-security" onclick="switchAdminTab('security')">🔐 Безопасность</div>
-      </div>
-
-      <div id="admin-tab-products" class="admin-tab-content">
-        <button class="admin-btn" onclick="openEditProduct(null)">➕ Добавить новый товар</button>
-        <button class="admin-btn bulk-btn" onclick="openBulkPriceEditor()">💰 Быстро изменить цены</button>
-        
-        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-          <label class="admin-toggle-label" style="margin:0;">
-            <input type="checkbox" id="select-all-products" onchange="toggleAllProducts(this.checked)"> Выбрать все
-          </label>
-          <button class="admin-action-btn delete" onclick="deleteSelectedProducts()" id="btn-bulk-delete-products" style="display:none;">Удалить выбранные</button>
-        </div>
-
-        <input type="text" id="admin-product-search" class="admin-input" placeholder="🔍 Поиск товара..." oninput="renderAdminProductsList()">
-        <div id="admin-product-list"></div>
-      </div>
-
-      <div id="admin-tab-categories" class="admin-tab-content" style="display:none;">
-        <button class="admin-btn" onclick="openEditCategory(null)">➕ Создать категорию</button>
-        <div id="admin-category-list"></div>
-      </div>
-
-      <div id="admin-tab-reviews" class="admin-tab-content" style="display:none;">
-        <button class="admin-btn" onclick="openAddReview(null)">➕ Добавить один отзыв</button>
-        <button class="admin-btn bulk-add-btn" onclick="openBulkReviews()">📦 Массовое добавление отзывов</button>
-        
-        <div style="display:flex; justify-content:space-between; margin-bottom:12px;">
-          <label class="admin-toggle-label" style="margin:0;">
-            <input type="checkbox" id="select-all-reviews" onchange="toggleAllReviews(this.checked)"> Выбрать все
-          </label>
-          <button class="admin-action-btn delete" onclick="deleteSelectedReviews()" id="btn-bulk-delete-reviews" style="display:none;">Удалить выбранные</button>
-        </div>
-
-        <div id="admin-review-list"></div>
-      </div>
-
-      <div id="admin-tab-feed" class="admin-tab-content" style="display:none;">
-        <div id="feed-counter" style="font-size:12px; color:#aaa; margin-bottom:10px;"></div>
-        <button class="admin-btn" onclick="openAddFeed('video')">🎬 Добавить видео</button>
-        <button class="admin-btn" onclick="openAddFeed('post')">🆕 Добавить пост (новинка)</button>
-        <div id="admin-feed-list"></div>
-      </div>
-
-      <div id="admin-tab-security" class="admin-tab-content" style="display:none;">
-        <div style="background:var(--panel); padding:16px; border-radius:12px; border:1px solid var(--border);">
-          <div style="font-size:14px; font-weight:800; color:var(--gold); margin-bottom:10px;">Изменить пароль</div>
-          <p style="font-size:12px; color:#aaa; margin-bottom:12px;">Для смены пароля потребуется ввести текущий пароль.</p>
-          <button class="admin-btn sec-btn" onclick="changePassword()">🔑 СМЕНИТЬ ПАРОЛЬ</button>
-        </div>
-
-        <div style="background:var(--panel); padding:16px; border-radius:12px; border:1px solid var(--border); margin-top:14px;">
-          <div style="font-size:14px; font-weight:800; color:var(--gold); margin-bottom:6px;">Активные устройства</div>
-          <p style="font-size:12px; color:#aaa; margin-bottom:12px;">Другие устройства, где сейчас открыт вход в админку: место, IP, устройство. Своё текущее устройство здесь не показывается. Заверши лишнее — после этого сразу предложу сменить пароль.</p>
-          <div id="admin-sessions-list" style="font-size:13px; color:#ccc;">Загрузка...</div>
-        </div>
-
-        <button class="admin-btn danger" style="margin-top:24px;" onclick="setAdminMode(false)">🚪 Выйти из аккаунта</button>
-      </div>
-    </div>
-  </div>
-
   <!-- МОДАЛКА ДОСТАВКИ -->
   <div class="modal-overlay" id="modal-add-feed" onclick="closeModal(event, 'modal-add-feed')">
     <div class="modal-content" onclick="event.stopPropagation()">
@@ -382,18 +308,6 @@
         <div class="cond-text">🛡 ОГРН<br><span class="mono">1207700445655</span><br>от 23 ноября 2020 г.<br>📌 Основной<br>вид деятельности :<br>Торговля оптовая<br>оружием и боеприпасами.<br><br>Ключевые сведения<br>о ООО « БУНКЕР » из<br>официальных источников :<br>✅ <a href="https://kartoteka.ru" target="_blank">https://kartoteka.ru</a><br>✅ <a href="https://companies.rbc.ru" target="_blank">https://companies.rbc.ru</a><br>✅ <a href="https://www.rusprofile.ru" target="_blank">https://www.rusprofile.ru</a></div>
       </div>
       <div class="mono" style="display:block; text-align:center; padding:12px; margin-top:4px; line-height:1.6;">Ждем Вас за<br>покупками, друзья 🔫</div>
-    </div>
-  </div>
-
-  <!-- ВХОД В АДМИНКУ -->
-  <div class="modal-overlay" id="modal-admin-login">
-    <div class="modal-content">
-      <div class="modal-header"><div class="modal-title">🔐 ВХОД В АДМИНКУ</div></div>
-      <input type="text" id="admin-login-field" class="admin-input" placeholder="Логин" autocomplete="off" onkeydown="onLoginKey(event)">
-      <input type="password" id="admin-pass-field" class="admin-input" placeholder="Пароль" autocomplete="off" onkeydown="onLoginKey(event)">
-      <div id="login-error" class="login-error"></div>
-      <button class="admin-btn" onclick="checkAdminLogin()">ВОЙТИ</button>
-      <div style="font-size:11px; color:#666; text-align:center; margin-top:10px;">Доступ только для администратора</div>
     </div>
   </div>
 
@@ -503,21 +417,6 @@
 
       <button class="admin-btn bulk-btn" onclick="addBulkReviewRow()" style="background:#555; margin-bottom: 16px;">➕ Добавить еще один отзыв</button>
       <button class="admin-btn" id="btn-save-bulk-review" onclick="saveBulkReviewsToDB()">💾 СОХРАНИТЬ ВСЕ ОТЗЫВЫ</button>
-    </div>
-  </div>
-
-  <!-- СМЕНА ПАРОЛЯ -->
-  <div class="modal-overlay" id="modal-change-pass" onclick="closeModal(event, 'modal-change-pass')">
-    <div class="modal-content" onclick="event.stopPropagation()">
-      <div class="modal-header">
-        <div class="modal-title">🔑 Смена пароля</div>
-        <button class="modal-close" onclick="closeModalBtn('modal-change-pass')">✕</button>
-      </div>
-      <input type="password" id="cps-current-pass" class="admin-input" placeholder="Текущий пароль" autocomplete="off">
-      <input type="password" id="cps-new-pass" class="admin-input" placeholder="Новый пароль (мин. 6 символов)" autocomplete="off">
-      <input type="password" id="cps-confirm-pass" class="admin-input" placeholder="Повторите новый пароль" autocomplete="off">
-      <div id="cps-error" class="login-error"></div>
-      <button class="admin-btn" id="cps-submit" onclick="submitChangePassword()">💾 СМЕНИТЬ ПАРОЛЬ</button>
     </div>
   </div>
 
@@ -849,216 +748,6 @@
       fullList.innerHTML = listHTML;
     };
 
-    const ADMIN_LOGIN = 'Bynker_4004';
-    const DEFAULT_ADMIN_PASS = 'byn222@999';
-    function _localPass() { try { return localStorage.getItem('bunker_admin_pass') || DEFAULT_ADMIN_PASS; } catch (e) { return DEFAULT_ADMIN_PASS; } }
-    function _sessionOk() { try { return localStorage.getItem('bunker_admin_session') === '1'; } catch (e) { return false; } }
-    function _sessionSet(v) { try { v ? localStorage.setItem('bunker_admin_session', '1') : localStorage.removeItem('bunker_admin_session'); } catch (e) {} }
-    // Попытки входа хранятся в localStorage — обновление страницы их НЕ сбрасывает.
-    // 4 неверных попытки → блокировка на 10 минут.
-    const _LOGIN_MAX = 4, _LOCK_MS = 10 * 60 * 1000;
-    function _attGet() { try { const o = JSON.parse(localStorage.getItem('bunker_admin_attempts') || 'null'); return (o && typeof o === 'object') ? { f: o.f || 0, u: o.u || 0 } : { f: 0, u: 0 }; } catch (e) { return { f: 0, u: 0 }; } }
-    function _attSet(o) { try { localStorage.setItem('bunker_admin_attempts', JSON.stringify(o)); } catch (e) {} }
-    function _attClear() { try { localStorage.removeItem('bunker_admin_attempts'); } catch (e) {} }
-    function _sidGet() { try { return localStorage.getItem('bunker_admin_sid') || ''; } catch (e) { return ''; } }
-    function _sidSet(v) { try { v ? localStorage.setItem('bunker_admin_sid', v) : localStorage.removeItem('bunker_admin_sid'); } catch (e) {} }
-    let _loginBusy = false;
-
-    async function _sha(t) { const b = new TextEncoder().encode('bunker-salt:' + t); const h = await crypto.subtle.digest('SHA-256', b); return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
-
-    // Пароль хранится в базе (settings/admin.passHash) — сменил на одном устройстве, работает на всех
-    async function _verifyPass(p) {
-      try {
-        const r = await window._adminVerifyPass(p);
-        if (typeof r === 'boolean') return r;
-      } catch (e) {}
-      return p === _localPass();
-    }
-
-    function _loginMsg(text) {
-      const el = document.getElementById('login-error');
-      if (el) el.textContent = text || '';
-    }
-
-    function _attLeft() { const a = _attGet(); return a.u && Date.now() < a.u ? a.u - Date.now() : 0; }
-    function _fmtLeft(ms) { const s = Math.max(0, Math.ceil(ms / 1000)); const m = Math.floor(s / 60), r = s % 60; return m > 0 ? m + ' мин ' + r + ' сек' : r + ' сек'; }
-
-    function showAdminLogin() {
-      const left = _attLeft();
-      if (left) _loginMsg('Вход заблокирован. Осталось: ' + _fmtLeft(left));
-      else { const a = _attGet(); _loginMsg(a.f ? 'Неудачных попыток входа: ' + a.f + ' из ' + _LOGIN_MAX : ''); }
-      const li = document.getElementById('admin-login-field');
-      const pi = document.getElementById('admin-pass-field');
-      if (li) li.value = '';
-      if (pi) pi.value = '';
-      openModal('modal-admin-login');
-      setTimeout(() => { const p = document.getElementById('admin-pass-field'); if (p) p.focus(); }, 200);
-    }
-
-    async function checkAdminLogin() {
-      if (_loginBusy) return;
-      let att = _attGet();
-      if (att.u && Date.now() < att.u) {
-        _loginMsg("Слишком много попыток. Вход заблокирован. Осталось: " + _fmtLeft(att.u - Date.now()));
-        return;
-      }
-      if (att.u && Date.now() >= att.u) { att = { f: 0, u: 0 }; _attSet(att); }
-      const li = document.getElementById('admin-login-field');
-      const pi = document.getElementById('admin-pass-field');
-      const login = (li.value || '').trim();
-      const pass = pi.value;
-      if (!login || !pass) { _loginMsg('Введите логин и пароль'); return; }
-
-      _loginBusy = true;
-      try {
-        if (login === ADMIN_LOGIN && await _verifyPass(pass)) {
-          _attClear();
-          _loginMsg('');
-          li.value = ''; pi.value = '';
-          // регистрируем устройство в списке активных сессий (кроме этого рабочего компьютера)
-          try {
-            if (window._sessStart) { const sid = await window._sessStart(); _sidSet(sid || null); }
-          } catch (e) {}
-          _sessionSet(true);
-          setAdminMode(true);
-          return;
-        }
-        att = _attGet();
-        att.f = (att.f || 0) + 1;
-        pi.value = '';
-        if (att.f >= _LOGIN_MAX) {
-          att.u = Date.now() + _LOCK_MS;
-          _attSet(att);
-          _loginMsg("Неверный логин или пароль. Вход заблокирован на 10 минут.");
-          return;
-        }
-        _attSet(att);
-        _loginMsg("Неверный логин или пароль (" + att.f + "/" + _LOGIN_MAX + ")");
-        li.focus();
-      } finally {
-        _loginBusy = false;
-      }
-    }
-
-    function onLoginKey(e) { if (e.key === 'Enter') { e.preventDefault(); checkAdminLogin(); } }
-
-    function setAdminMode(isAdmin) {
-      State.isAdmin = isAdmin;
-      if (isAdmin) { closeModalBtn('modal-admin-login'); switchView('view-admin'); }
-      else {
-        const sid = _sidGet();
-        if (sid && window._sessKill) { try { window._sessKill(sid).catch(() => {}); } catch (e) {} }
-        _sidSet(null);
-        _sessionSet(false); switchView('view-main'); showAdminLogin();
-      }
-      renderMainScreen(); if (window.renderFeed) renderFeed();
-    }
-
-    /* ---------- СМЕНА ПАРОЛЯ ---------- */
-    function changePassword() {
-      document.getElementById('cps-current-pass').value = '';
-      document.getElementById('cps-new-pass').value = '';
-      document.getElementById('cps-confirm-pass').value = '';
-      document.getElementById('cps-error').textContent = '';
-      openModal('modal-change-pass');
-      setTimeout(() => document.getElementById('cps-current-pass').focus(), 150);
-    }
-
-    async function submitChangePassword() {
-      const cur = document.getElementById('cps-current-pass').value;
-      const np = document.getElementById('cps-new-pass').value.trim();
-      const conf = document.getElementById('cps-confirm-pass').value.trim();
-      const errEl = document.getElementById('cps-error');
-
-      errEl.textContent = '';
-      if (!(await _verifyPass(cur))) { errEl.textContent = '❌ Неверный текущий пароль'; return; }
-      if (np.length < 6)           { errEl.textContent = 'Пароль — минимум 6 символов'; return; }
-      if (np !== conf)             { errEl.textContent = 'Пароли не совпадают'; return; }
-      const btn = document.getElementById('cps-submit');
-      const orig = btn.innerText; btn.disabled = true; btn.innerText = 'Сохраняю...';
-      try {
-        await window._adminSavePassHash(np);
-        try { localStorage.setItem('bunker_admin_pass', np); } catch (e) {}
-        closeModalBtn('modal-change-pass');
-        setTimeout(() => alert('✅ Пароль изменён!\nОн уже действует на всех устройствах.'), 100);
-      } catch (e) {
-        errEl.textContent = '❌ ' + e.message;
-      } finally { btn.disabled = false; btn.innerText = orig; }
-    }
-
-    /* ---------- АКТИВНЫЕ УСТРОЙСТВА ---------- */
-    let _sessionsCache = [];
-    function _fmtSeen(ms) { try { return ms ? new Date(ms).toLocaleString('ru-RU') : '—'; } catch (e) { return '—'; } }
-
-    async function loadSessions() {
-      const box = document.getElementById('admin-sessions-list');
-      if (!box) return;
-      box.innerHTML = 'Загрузка...';
-      try {
-        _sessionsCache = await window._sessList();
-        renderSessions();
-      } catch (e) {
-        box.innerHTML = '<div style="color:#f87171;">Не удалось загрузить устройства: ' + esc(e.message || e) + '</div>';
-      }
-    }
-
-    function renderSessions() {
-      const box = document.getElementById('admin-sessions-list');
-      if (!box) return;
-      const me = _sidGet();
-      // Своё текущее устройство и этот рабочий компьютер в списке не показываем.
-      const list = _sessionsCache.filter(s => (!me || s.id !== me) && !_isOwnerSession(s));
-      if (!list.length) {
-        box.innerHTML = '<div style="color:#888;">Других активных устройств нет.</div>';
-        return;
-      }
-      box.innerHTML = list.map(s => {
-        const dev = esc(s.device || 'устройство не определено');
-        const place = esc(s.place || 'не определено');
-        const ip = esc(s.ip || 'не определён');
-        const seen = esc(_fmtSeen(s.lastSeen));
-        return `<div style="background:#151515; border:1px solid var(--border); border-radius:10px; padding:12px; margin-bottom:10px;">
-          <div style="font-weight:800; color:#fff; margin-bottom:6px;">${dev}</div>
-          <div style="color:#bbb; margin-bottom:3px;">📍 ${place}</div>
-          <div style="color:#bbb; margin-bottom:3px;">🌐 IP: ${ip}</div>
-          <div style="color:#888; font-size:11px; margin-bottom:10px;">Активность: ${seen}</div>
-          <button class="admin-action-btn delete" style="width:100%; padding:9px; font-size:12px;" onclick="terminateSession('${esc(s.id)}')">Завершить устройство</button>
-        </div>`;
-      }).join('');
-    }
-
-    async function terminateSession(id) {
-      const mine = id === _sidGet();
-      const q = mine
-        ? 'Завершить это устройство?\nПосле этого придётся войти заново.'
-        : 'Завершить это устройство?\nОно сразу выйдет из админки.';
-      if (!confirm(q)) return;
-      try {
-        await window._sessKill(id);
-      } catch (e) {
-        alert('Не удалось завершить устройство: ' + (e.message || e));
-        return;
-      }
-      if (mine) {
-        _sidSet(null);
-        _sessionSet(false);
-        setAdminMode(false);
-        _loginMsg('Устройство завершено. Войдите снова и смените пароль.');
-        return;
-      }
-      _sessionsCache = _sessionsCache.filter(s => s.id !== id);
-      renderSessions();
-      if (confirm('✅ Устройство завершено.\nСменить пароль сейчас?')) changePassword();
-    }
-
-    function switchAdminTab(tab) {
-      document.querySelectorAll('.admin-tab-content').forEach(el => el.style.display = 'none');
-      document.querySelectorAll('.admin-tab').forEach(el => el.classList.remove('active'));
-      document.getElementById('admin-tab-' + tab).style.display = 'block';
-      document.getElementById('tab-btn-' + tab).classList.add('active');
-      if (tab === 'security') loadSessions();
-    }
-
     function toggleProductSelection(id) {
       if (State.selectedProducts.includes(id)) State.selectedProducts = State.selectedProducts.filter(x => x !== id);
       else State.selectedProducts.push(id);
@@ -1274,59 +963,7 @@
     }
 
     ['add-review-photo', 'add-review-video', 'edit-product-image-file', 'feed-image-files'].forEach(id => bindMultiPicker(document.getElementById(id)));
-    let _sessTickBusy = false, _lastTouch = 0;
-    async function _sessionAlive() {
-      if (!_sessionOk()) return false;
-      const sid = _sidGet();
-      if (!sid) return true; // старая сессия без id — создадим запись ниже
-      const res = await window._sessCheck(sid);
-      if (res === null) { _sidSet(null); _sessionSet(false); return false; }
-      return true; // документ есть или временная ошибка сети
-    }
-    async function _sessionTick() {
-      if (_sessTickBusy || !State.isAdmin || !_sessionOk()) return;
-      const sid = _sidGet();
-      if (!sid) return;
-      _sessTickBusy = true;
-      try {
-        const res = await window._sessCheck(sid);
-        if (res === null) {
-          _sidSet(null); _sessionSet(false);
-          setAdminMode(false);
-          _loginMsg('Сессия завершена на другом устройстве. Войдите снова.');
-          return;
-        }
-        if (res && Date.now() - _lastTouch > 60000) {
-          _lastTouch = Date.now();
-          window._sessTouch(sid);
-        }
-      } catch (e) {} finally { _sessTickBusy = false; }
-    }
-    async function _sessionInit() {
-      if (!_sessionOk()) { showAdminLogin(); return; }
-      if (_isOwnerMachine()) {
-        // Если раньше этот компьютер успел создать сессию — удаляем её из базы.
-        const oldSid = _sidGet();
-        if (oldSid) {
-          _sidSet(null);
-          try { await window._sessKill(oldSid); } catch (e) {}
-        }
-        setAdminMode(true);
-        return;
-      }
-      const ok = await _sessionAlive();
-      if (!ok) {
-        setAdminMode(false);
-        _loginMsg('Сессия завершена на другом устройстве. Войдите снова.');
-        return;
-      }
-      if (!_sidGet()) {
-        try { const sid = await window._sessStart(); if (sid) _sidSet(sid); } catch (e) {}
-      }
-      setAdminMode(true);
-      _sessionTick();
-    }
-    window.onload = () => { if (window.Telegram?.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } _sessionInit(); setInterval(_sessionTick, 30000); document.addEventListener('visibilitychange', () => { if (!document.hidden) _sessionTick(); }); };
+    window.onload = () => { if (window.Telegram?.WebApp) { Telegram.WebApp.ready(); Telegram.WebApp.expand(); } };
   </script>
 
   <!-- FIREBASE & CLOUDINARY -->
@@ -1352,219 +989,9 @@
       new Promise((_, rej) => setTimeout(() => rej(new Error('Firebase не отвечает 15 сек.')), 15000))
     ]);
     
-    // ---- ЗАПИСЬ НАПРЯМУЮ В БАЗУ (Firestore REST под сервисным аккаунтом) ----
-    // Бот и компьютер для сохранения правок НЕ нужны. Удаление — настоящее.
-    const _SA = {
-      client_email: 'firebase-adminsdk-fbsvc@shop-bynker.iam.gserviceaccount.com',
-      private_key: '-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANBgkqhkiG9w0BAQEFAASCBKgwggSkAgEAAoIBAQC7Q3YuRGSqNZfl\nmlH+ve/89IlTJvYlZAFK/bDO/sQjY2mr0fU7cnGB53Dg3ZG+EVBhE/oJP30K7cGI\n+AFC2nEcMGa2ATePvFVyj8c/u88w2z+TA/znlgO5tMdvWhadbXjeR8KJ523lxiTl\nd6rmZ3N9lx83NLSsPaYEnop5GKzBwZwTbFBNKRli2wlXU1FC+pwAuw3r+dDzsQOv\n/fiUfh4i8iXWDTxMADvecPW7F3aSB51eA/7BwVLPFknQQoFVnIKXvb8bdVz/7h6U\nVo2S7/GJGkgwMOPVrjB37iXmSRlkTB2/A6uDVtsHPi4mG8gQPeTdbX/TIBMnrOb3\n09ehj5eVAgMBAAECggEAHAI32a04mj24WarmgzHRBJZluMZt0ANgbyE5MgioePuM\nSVr2sTzJjeq6NyPkwdcwnMiCYCI7F2iexxgDBkcKXnM91ZCiiRDb/e3T2SxDzdSp\nMlnJGLFXHs5TewvwMH04dBSrG/m9tf2YNKscqGgGPd1d2aG8OTviSjQVVY3zfuov\nC+F52CrfUk4mAeXjMj2vSQJfsfnXvaSYEZ9Hlhv9CCe+zlai0EVCfyg24NOojxA3\n6IlasPCm9mGempMCwBGLLOKXkNcQXcVCUI7m6kwA445HfzWiUr0PSzUPj+fMhFgt\nMNPZHVqI/MlgKH9SjLfUBvlSQUokGpxcEBClIqvGoQKBgQDoOlz+mL8nz5jNZ+1X\no8eadUXO8ZWs4TMD8TUVLVONmpN643SWtvRobAZmsDRKJb75T3UrU8VKpowuzHij\nkoDk8/wqrudjAVAWo6AM0fm1ZTiTVNtiSEec4DVeKR0XcpDOEn7DvfBSbvQeMQ9s\nXSh0pz89P3Ebn+McHQCnvm0GIQKBgQDObsjt76dCQ48CIbbk+uCsWQrk/BZ3BLoC\nUzwOcHSK0o80ycBsuqiTkyXQE/STnB2F+Hg3VkME2OOApgBZifvHrQvw7idzdcOJ\n3i14eeavKyToxSGwrszXWEaSjb3UsZqthEknBRaOW7Pk6FYrKTsyQWor+F8jYu0D\nLvQkCq169QKBgQDJ2ZDjKtlcPTFPuLmvp4fjVXOsAIhckBHLp2jAU3mAZ48xDWtV\nZQjjiqG1uAp7OHvaL5pkYpfl3wWR1+A0LS8j0n6oiwZMI+P9CZQgEJK/fI/EX8mg\nj7rPPIKmqY3Dx6zdsW3Frd6piA9f/rytL/vuCUEKd45UuJCq6vqa0wXogQKBgQCO\nWuOBAYUsMv6Jj8paOY96CqVyp0yuornLJK8DnhUgLnfHBWIHGOlra0vmI/zDViMd\n4ey07G2nCBJLAy62kGrqlbDoYrMd8hX4GxjsPdQQ9AWt51OGTeTAlAWGxuwjop5y\nDgmMOPwHC8IQlw/lD7fcvjODQvIIqw2a5mRB/oMHiQKBgBjdMfoH4+de1FYYpKz9\nr1gqKy3oq/TFxlP3pNjym20LtCMSByuWoa7B+LeOcdAulcnt9iIIAYXI+UBmFhHV\n2u0rZhE00iNQqtiPIdyM/Ive+JNGbmibre0AOlLrQxoSJ/C+rAHIzJvafNJopq16\nGrNHQ34DkraCk6JlYk4cZFp2\n-----END PRIVATE KEY-----\n'
-    };
-    const _FS = 'https://firestore.googleapis.com/v1/projects/shop-bynker/databases/(default)/documents';
-    let _saTok = null, _saTokExp = 0;
-    const _b64u = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-    async function _saGetToken() {
-      if (_saTok && Date.now() < _saTokExp - 60000) return _saTok;
-      const now = Math.floor(Date.now() / 1000);
-      const enc = new TextEncoder();
-      const head = _b64u(enc.encode(JSON.stringify({ alg: 'RS256', typ: 'JWT' })));
-      const body = _b64u(enc.encode(JSON.stringify({ iss: _SA.client_email, scope: 'https://www.googleapis.com/auth/datastore', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 })));
-      const pem = _SA.private_key.replace(/-----[^-]+-----/g, '').replace(/\s+/g, '');
-      const der = Uint8Array.from(atob(pem), c => c.charCodeAt(0));
-      const key = await crypto.subtle.importKey('pkcs8', der.buffer, { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' }, false, ['sign']);
-      const sig = await crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, enc.encode(head + '.' + body));
-      const jwt = head + '.' + body + '.' + _b64u(sig);
-      const r = await fetch('https://oauth2.googleapis.com/token', { method: 'POST', headers: { 'Content-Type': 'application/x-www-form-urlencoded' }, body: 'grant_type=' + encodeURIComponent('urn:ietf:params:oauth:grant-type:jwt-bearer') + '&assertion=' + encodeURIComponent(jwt) });
-      if (!r.ok) throw new Error('Авторизация сервиса: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 150));
-      const d = await r.json();
-      _saTok = d.access_token; _saTokExp = Date.now() + (d.expires_in || 3600) * 1000;
-      return _saTok;
-    }
-    function _encVal(v) {
-      if (v === null || v === undefined) return { nullValue: null };
-      if (typeof v === 'string') return { stringValue: v };
-      if (typeof v === 'boolean') return { booleanValue: v };
-      if (typeof v === 'number') return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
-      if (Array.isArray(v)) return { arrayValue: { values: v.map(_encVal) } };
-      if (typeof v === 'object') { const f = {}; for (const k in v) f[k] = _encVal(v[k]); return { mapValue: { fields: f } }; }
-      return { nullValue: null };
-    }
-    function _encFields(data) { const f = {}; for (const k in data) f[k] = _encVal(data[k]); return f; }
-    async function _saAdd(ref, data) {
-      const tok = await _saGetToken();
-      const id = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
-      const r = await fetch(_FS + '/' + ref.path + '?documentId=' + id, { method: 'POST', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: _encFields(data) }) });
-      if (!r.ok) throw new Error('Запись: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 150));
-      return await r.json();
-    }
-    async function _saUpdate(ref, data) {
-      const tok = await _saGetToken();
-      const mask = Object.keys(data).map(k => 'updateMask.fieldPaths=' + encodeURIComponent(k)).join('&');
-      const r = await fetch(_FS + '/' + ref.path + '?' + mask + '&currentDocument.exists=true', { method: 'PATCH', headers: { 'Authorization': 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ fields: _encFields(data) }) });
-      if (!r.ok) throw new Error('Сохранение: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 150));
-      return await r.json();
-    }
-    async function _saDelete(ref) {
-      const tok = await _saGetToken();
-      const r = await fetch(_FS + '/' + ref.path, { method: 'DELETE', headers: { 'Authorization': 'Bearer ' + tok } });
-      if (!r.ok && r.status !== 404) throw new Error('Удаление: HTTP ' + r.status + ' ' + (await r.text()).slice(0, 150));
-      return true;
-    }
-    const addDoc = (ref, data) => withTimeout(_saAdd(ref, data));
-    const updateDoc = (ref, data) => withTimeout(_saUpdate(ref, data));
-    const deleteDoc = (ref) => withTimeout(_saDelete(ref));
-
-    // ---- АКТИВНЫЕ УСТРОЙСТВА (сессии в коллекции sessions, читается/пишется только через сервисный аккаунт) ----
-    function _decVal(v) {
-      if (v === null || typeof v !== 'object') return v;
-      if ('stringValue' in v) return v.stringValue;
-      if ('integerValue' in v) return Number(v.integerValue);
-      if ('doubleValue' in v) return v.doubleValue;
-      if ('booleanValue' in v) return v.booleanValue;
-      if ('nullValue' in v) return null;
-      if ('timestampValue' in v) return v.timestampValue;
-      if ('arrayValue' in v) return (v.arrayValue.values || []).map(_decVal);
-      if ('mapValue' in v) { const o = {}; for (const k in (v.mapValue.fields || {})) o[k] = _decVal(v.mapValue.fields[k]); return o; }
-      return null;
-    }
-    function _normDoc(doc) {
-      const o = { id: doc.name.split('/').pop() };
-      for (const k in (doc.fields || {})) o[k] = _decVal(doc.fields[k]);
-      return o;
-    }
-    async function _saList(col) {
-      const tok = await _saGetToken();
-      const out = []; let page = null;
-      do {
-        const url = _FS + '/' + col + '?pageSize=200' + (page ? '&pageToken=' + encodeURIComponent(page) : '');
-        const r = await fetch(url, { headers: { 'Authorization': 'Bearer ' + tok } });
-        if (!r.ok) throw new Error('Список: HTTP ' + r.status);
-        const d = await r.json();
-        for (const doc of (d.documents || [])) out.push(_normDoc(doc));
-        page = d.nextPageToken || null;
-      } while (page);
-      return out;
-    }
-    function _devInfo() {
-      const ua = navigator.userAgent || '';
-      let os = 'другая ОС';
-      if (/Android/i.test(ua)) os = 'Android';
-      else if (/iPhone|iPad|iPod/i.test(ua)) os = 'iOS';
-      else if (/Windows/i.test(ua)) os = 'Windows';
-      else if (/Mac OS X|Macintosh/i.test(ua)) os = 'macOS';
-      else if (/Linux/i.test(ua)) os = 'Linux';
-      let br = 'браузер';
-      if (/Edg\//.test(ua)) br = 'Edge';
-      else if (/OPR\/|Opera/.test(ua)) br = 'Opera';
-      else if (/YaBrowser\//.test(ua)) br = 'Яндекс.Браузер';
-      else if (/Chrome\//.test(ua)) br = 'Chrome';
-      else if (/Firefox\//.test(ua)) br = 'Firefox';
-      else if (/Safari\//.test(ua)) br = 'Safari';
-      const kind = /Mobile|Android|iPhone|iPad/i.test(ua) ? '📱 телефон' : '💻 компьютер';
-      return kind + ' · ' + os + ' · ' + br;
-    }
-    // Отпечаток этого компьютера (без IP и без браузера): платформа, экран, язык, часовой пояс, видеокарта.
-    function _deviceHwid() {
-      try {
-        const n = navigator, s = screen;
-        let gpu = '';
-        try {
-          const c = document.createElement('canvas');
-          const gl = c.getContext('webgl') || c.getContext('experimental-webgl');
-          const ext = gl && gl.getExtension('WEBGL_debug_renderer_info');
-          if (gl) gpu = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
-        } catch (e) {}
-        return [
-          n.platform || '',
-          n.hardwareConcurrency || 0,
-          (s.width || 0) + 'x' + (s.height || 0),
-          s.colorDepth || 0,
-          (Intl.DateTimeFormat().resolvedOptions().timeZone || ''),
-          n.language || '',
-          (n.languages || []).join(','),
-          gpu || ''
-        ].join('|');
-      } catch (e) { return ''; }
-    }
-    // Этот компьютер (где сейчас работает владелец): в список активных устройств не попадает вообще.
-    // Сравниваем без IP/браузера, чтобы VPN и смена браузера не влияли.
-    function _isOwnerHwid(h) {
-      if (!h) return false;
-      const p = String(h).split('|');
-      if (p.length < 8) return false;
-      const gpu = p.slice(7).join('|');
-      return p[0] === 'Win32'
-        && Number(p[1]) === 8
-        && p[2] === '1920x1440'
-        && p[4] === 'Asia/Yekaterinburg'
-        && /^ru\b/i.test(p[5] || '')
-        && (!gpu || /RTX 3050/i.test(gpu));
-    }
-    function _isOwnerMachine() { return _isOwnerHwid(_deviceHwid()); }
-    function _isOwnerSession(s) { return !!(s && _isOwnerHwid(s.hwid)); }
-    window._deviceHwid = _deviceHwid;
-    window._isOwnerMachine = _isOwnerMachine;
-    window._isOwnerSession = _isOwnerSession;
-    window._sessStart = async function() {
-      // Наш рабочий компьютер не регистрируем в активных устройствах вообще.
-      if (window._isOwnerMachine && window._isOwnerMachine()) return null;
-      let ip = '', place = '';
-      try {
-        const ctl = new AbortController(); const tm = setTimeout(() => ctl.abort(), 7000);
-        const g = await fetch('https://ipwho.is/', { signal: ctl.signal });
-        clearTimeout(tm);
-        const d = await g.json();
-        if (d && d.success !== false) {
-          ip = d.ip || '';
-          place = [d.city, d.region, d.country].filter(Boolean).join(', ');
-        }
-      } catch (e) {}
-      const d = await _saAdd(collection(db, 'sessions'), {
-        device: _devInfo(),
-        ua: (navigator.userAgent || '').slice(0, 300),
-        hwid: window._deviceHwid ? window._deviceHwid() : '',
-        ip: ip || 'не определён',
-        place: place || 'не определено',
-        created: Date.now(),
-        lastSeen: Date.now()
-      });
-      return (d && d.name) ? d.name.split('/').pop() : null;
-    };
-    window._sessCheck = async function(id) {
-      if (!id) return null;
-      try {
-        const tok = await _saGetToken();
-        const r = await fetch(_FS + '/sessions/' + encodeURIComponent(id), { headers: { 'Authorization': 'Bearer ' + tok } });
-        if (r.status === 404) return null;       // сессия завершена
-        if (!r.ok) return undefined;             // временная ошибка — не выкидываем
-        return _normDoc(await r.json());
-      } catch (e) { return undefined; }
-    };
-    window._sessTouch = async function(id) {
-      try { await _saUpdate(doc(db, 'sessions', id), { lastSeen: Date.now(), hwid: window._deviceHwid ? window._deviceHwid() : '' }); } catch (e) {}
-    };
-    window._sessList = async function() {
-      const all = await _saList('sessions');
-      all.sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
-      return all;
-    };
-    window._sessKill = async function(id) {
-      await _saDelete(doc(db, 'sessions', id));
-      return true;
-    };
-
-    // ---- Проверка/смена пароля админа через базу (settings/admin.passHash) ----
-    // true/false — пароль сверен с базой; undefined — пароля в базе ещё нет или нет связи
-    window._adminVerifyPass = async function(p) {
-      try {
-        const s = await withTimeout(_getDoc(doc(db, 'settings', 'admin')));
-        if (s.exists()) { const h = s.data().passHash; if (h) return (await _shaP('pass:' + p)) === h; }
-      } catch (e) {}
-      return undefined;
-    };
-    window._adminSavePassHash = async function(p) {
-      await withTimeout(_saUpdate(doc(db, 'settings', 'admin'), { passHash: await _shaP('pass:' + p), updatedAt: Date.now() }));
-      return true;
-    };
-    async function _shaP(t) { const b = new TextEncoder().encode('bunker-salt:' + t); const h = await crypto.subtle.digest('SHA-256', b); return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+    // ⛔ ЗАПИСЬ В БАЗУ ИЗ ФАЙЛА МАГАЗИНА ОТКЛЮЧЕНА (защита от взлома через консоль)
+    const _writeBlocked = () => Promise.reject(new Error('Запись в базу из магазина отключена'));
+    const addDoc = _writeBlocked, updateDoc = _writeBlocked, deleteDoc = _writeBlocked;
 
     const CLOUDINARY_CLOUD_NAME = "zelenmkv";
     const CLOUDINARY_UPLOAD_PRESET = "bunker_preset";
@@ -1644,7 +1071,7 @@
         window.AppState.selectedReviews = [];
 
         window.renderMainScreen(); window.renderReviews(); window.renderFeed();
-        if (window.AppState.isAdmin) { window.renderAdminProductsList(); window.renderAdminReviewList(); renderAdminCategoryList(); }
+        if (window.AppState.isAdmin) { window.renderAdminProductsList(); window.renderAdminReviewList(); }
       } catch (e) { console.error(e); alert("Ошибка загрузки данных: " + friendly(e)); }
     }
 
@@ -1830,6 +1257,86 @@
     };
 
     loadAllData();
+    // Автообновление: правки из админки появляются на сайте сами, без перезагрузки
+    setInterval(() => { if (!document.hidden) loadAllData().catch(() => {}); }, 60000);
+  </script>
+
+  <!-- ===== ВХОД В АДМИНКУ (видна только после входа на этом устройстве) ===== -->
+  <button id="site-admin-btn" title="Админка" style="display:none; position:fixed; right:14px; bottom:14px; z-index:9990; width:46px; height:46px; border-radius:50%; border:1px solid #3a3a3a; background:#181818; color:#fff; font-size:20px; cursor:pointer; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.5);">🔒</button>
+
+  <div id="site-admin-modal" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.78); align-items:center; justify-content:center;">
+    <div style="background:#141414; border:1px solid #333; border-radius:16px; padding:24px; width:min(320px, 92vw); color:#eee; font-family:inherit;">
+      <div style="font-weight:700; font-size:17px; margin-bottom:14px;">🔒 Вход в админку</div>
+      <input id="sa-login" placeholder="Логин" autocomplete="off" style="width:100%; padding:11px; margin-bottom:9px; background:#1e1e1e; border:1px solid #333; color:#fff; border-radius:9px; font-size:15px; box-sizing:border-box;">
+      <input id="sa-pass" type="password" placeholder="Пароль" style="width:100%; padding:11px; background:#1e1e1e; border:1px solid #333; color:#fff; border-radius:9px; font-size:15px; box-sizing:border-box;">
+      <div id="sa-err" style="color:#ff6b6b; font-size:13px; min-height:20px; margin:8px 0 4px;"></div>
+      <div style="display:flex; gap:9px;">
+        <button id="sa-ok" style="flex:1; padding:11px; background:#2ea043; border:0; color:#fff; font-weight:700; border-radius:9px; cursor:pointer; font-size:15px;">ВОЙТИ</button>
+        <button id="sa-cancel" style="padding:11px 16px; background:#262626; border:1px solid #3a3a3a; color:#ccc; border-radius:9px; cursor:pointer; font-size:15px;">Отмена</button>
+      </div>
+      <div style="color:#777; font-size:12px; margin-top:10px;">Вход только для владельца. После первого входа кнопка запомнится на этом устройстве.</div>
+    </div>
+  </div>
+
+  <script>
+    const SA_ADMIN_URL = 'https://maels5459-creator.github.io/admindndndn_shoooppp_bynkeeerr/admin.html';
+    const SA_LOGIN = 'Bynker_4004', SA_DEFAULT_PASS = 'byn222@999';
+    let saFails = 0, saLock = 0, saBusy = false;
+    function saAuth() { try { return localStorage.getItem('bunker_site_admin') === '1'; } catch (e) { return false; } }
+    function saShow() { const b = document.getElementById('site-admin-btn'); if (b) b.style.display = saAuth() ? 'flex' : 'none'; }
+    async function saSha(t) { const b = new TextEncoder().encode('bunker-salt:' + t); const h = await crypto.subtle.digest('SHA-256', b); return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+    async function saVerify(p) {
+      // пароль берём из базы — смена пароля действует на всех устройствах
+      try {
+        const fs = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+        const fa = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js');
+        const app = fa.getApps()[0];
+        if (app) {
+          const s = await Promise.race([
+            fs.getDoc(fs.doc(fs.getFirestore(app), 'settings', 'admin')),
+            new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 8000))
+          ]);
+          if (s.exists()) { const h = s.data().passHash; if (h) return (await saSha('pass:' + p)) === h; }
+        }
+      } catch (e) {}
+      return p === SA_DEFAULT_PASS;
+    }
+    function saMsg(t) { const el = document.getElementById('sa-err'); if (el) el.textContent = t || ''; }
+    function saOpen() {
+      if (saAuth()) { location.href = SA_ADMIN_URL; return; }
+      saMsg('');
+      document.getElementById('sa-login').value = '';
+      document.getElementById('sa-pass').value = '';
+      document.getElementById('site-admin-modal').style.display = 'flex';
+      setTimeout(() => document.getElementById('sa-pass').focus(), 150);
+    }
+    function saClose() { document.getElementById('site-admin-modal').style.display = 'none'; }
+    async function saLogin() {
+      if (saBusy) return;
+      if (Date.now() < saLock) { saMsg('Слишком много попыток. Подождите ' + Math.ceil((saLock - Date.now()) / 1000) + ' сек.'); return; }
+      const li = document.getElementById('sa-login'), pi = document.getElementById('sa-pass');
+      const login = (li.value || '').trim(), pass = pi.value;
+      if (!login || !pass) { saMsg('Введите логин и пароль'); return; }
+      saBusy = true;
+      try {
+        if (login === SA_LOGIN && await saVerify(pass)) {
+          saFails = 0; saLock = 0; saMsg('');
+          try { localStorage.setItem('bunker_site_admin', '1'); } catch (e) {}
+          saClose();
+          location.href = SA_ADMIN_URL;
+          return;
+        }
+        saFails++; pi.value = '';
+        if (saFails >= 5) { saFails = 0; saLock = Date.now() + 30000; saMsg('Слишком много попыток. Подождите 30 секунд.'); return; }
+        saMsg('Неверный логин или пароль (' + saFails + '/5)');
+        li.focus();
+      } finally { saBusy = false; }
+    }
+    document.getElementById('site-admin-btn').addEventListener('click', saOpen);
+    document.getElementById('sa-ok').addEventListener('click', saLogin);
+    document.getElementById('sa-cancel').addEventListener('click', saClose);
+    document.getElementById('sa-pass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saLogin(); } });
+    saShow();
   </script>
 </body>
 </html>
