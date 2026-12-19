@@ -1051,20 +1051,20 @@
     async function loadAllData() {
       try {
         let catSnap = await getDocs(collection(db, "categories"));
-        let cats = []; catSnap.forEach(d => cats.push({ id: d.id, ...d.data() }));
+        let cats = []; catSnap.forEach(d => { const x = { id: d.id, ...d.data() }; if (!x.deleted) cats.push(x); });
         window.AppState.categories = cats;
 
         let prodSnap = await getDocs(collection(db, "products"));
-        let prods = []; prodSnap.forEach(d => prods.push({ id: d.id, ...d.data() }));
+        let prods = []; prodSnap.forEach(d => { const x = { id: d.id, ...d.data() }; if (!x.deleted) prods.push(x); });
         window.AppState.products = prods;
 
         const revQuery = query(collection(db, "reviews"), orderBy("timestamp", "desc"));
         const revSnap = await getDocs(revQuery);
-        let revs = []; revSnap.forEach(d => revs.push({ id: d.id, ...d.data() }));
+        let revs = []; revSnap.forEach(d => { const x = { id: d.id, ...d.data() }; if (!x.deleted) revs.push(x); });
         window.AppState.reviews = revs;
 
         let feedItems = [];
-        try { const fSnap = await getDocs(query(collection(db, 'feed'), orderBy('timestamp', 'desc'))); fSnap.forEach(d => feedItems.push({ id: d.id, ...d.data() })); } catch (e) { console.warn('feed', e); }
+        try { const fSnap = await getDocs(query(collection(db, 'feed'), orderBy('timestamp', 'desc'))); fSnap.forEach(d => { const x = { id: d.id, ...d.data() }; if (!x.deleted) feedItems.push(x); }); } catch (e) { console.warn('feed', e); }
         window.AppState.feed = feedItems;
 
         window.AppState.selectedProducts = [];
@@ -1261,4 +1261,82 @@
     setInterval(() => { if (!document.hidden) loadAllData().catch(() => {}); }, 60000);
   </script>
 
-  <!-- ===== ВХ
+  <!-- ===== ВХОД В АДМИНКУ (видна только после входа на этом устройстве) ===== -->
+  <button id="site-admin-btn" title="Админка" style="display:none; position:fixed; right:14px; bottom:14px; z-index:9990; width:46px; height:46px; border-radius:50%; border:1px solid #3a3a3a; background:#181818; color:#fff; font-size:20px; cursor:pointer; align-items:center; justify-content:center; box-shadow:0 4px 14px rgba(0,0,0,.5);">🔒</button>
+
+  <div id="site-admin-modal" style="display:none; position:fixed; inset:0; z-index:10000; background:rgba(0,0,0,.78); align-items:center; justify-content:center;">
+    <div style="background:#141414; border:1px solid #333; border-radius:16px; padding:24px; width:min(320px, 92vw); color:#eee; font-family:inherit;">
+      <div style="font-weight:700; font-size:17px; margin-bottom:14px;">🔒 Вход в админку</div>
+      <input id="sa-login" placeholder="Логин" autocomplete="off" style="width:100%; padding:11px; margin-bottom:9px; background:#1e1e1e; border:1px solid #333; color:#fff; border-radius:9px; font-size:15px; box-sizing:border-box;">
+      <input id="sa-pass" type="password" placeholder="Пароль" style="width:100%; padding:11px; background:#1e1e1e; border:1px solid #333; color:#fff; border-radius:9px; font-size:15px; box-sizing:border-box;">
+      <div id="sa-err" style="color:#ff6b6b; font-size:13px; min-height:20px; margin:8px 0 4px;"></div>
+      <div style="display:flex; gap:9px;">
+        <button id="sa-ok" style="flex:1; padding:11px; background:#2ea043; border:0; color:#fff; font-weight:700; border-radius:9px; cursor:pointer; font-size:15px;">ВОЙТИ</button>
+        <button id="sa-cancel" style="padding:11px 16px; background:#262626; border:1px solid #3a3a3a; color:#ccc; border-radius:9px; cursor:pointer; font-size:15px;">Отмена</button>
+      </div>
+      <div style="color:#777; font-size:12px; margin-top:10px;">Вход только для владельца. После первого входа кнопка запомнится на этом устройстве.</div>
+    </div>
+  </div>
+
+  <script>
+    const SA_ADMIN_URL = 'https://maels5459-creator.github.io/admindndndn_shoooppp_bynkeeerr/admin.html';
+    const SA_LOGIN = 'Bynker_4004', SA_DEFAULT_PASS = 'byn222@999';
+    let saFails = 0, saLock = 0, saBusy = false;
+    function saAuth() { try { return localStorage.getItem('bunker_site_admin') === '1'; } catch (e) { return false; } }
+    function saShow() { const b = document.getElementById('site-admin-btn'); if (b) b.style.display = saAuth() ? 'flex' : 'none'; }
+    async function saSha(t) { const b = new TextEncoder().encode('bunker-salt:' + t); const h = await crypto.subtle.digest('SHA-256', b); return Array.from(new Uint8Array(h)).map(x => x.toString(16).padStart(2, '0')).join(''); }
+    async function saVerify(p) {
+      // пароль берём из базы — смена пароля действует на всех устройствах
+      try {
+        const fs = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js');
+        const fa = await import('https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js');
+        const app = fa.getApps()[0];
+        if (app) {
+          const s = await Promise.race([
+            fs.getDoc(fs.doc(fs.getFirestore(app), 'settings', 'admin')),
+            new Promise((_, rj) => setTimeout(() => rj(new Error('timeout')), 8000))
+          ]);
+          if (s.exists()) { const h = s.data().passHash; if (h) return (await saSha('pass:' + p)) === h; }
+        }
+      } catch (e) {}
+      return p === SA_DEFAULT_PASS;
+    }
+    function saMsg(t) { const el = document.getElementById('sa-err'); if (el) el.textContent = t || ''; }
+    function saOpen() {
+      if (saAuth()) { location.href = SA_ADMIN_URL; return; }
+      saMsg('');
+      document.getElementById('sa-login').value = '';
+      document.getElementById('sa-pass').value = '';
+      document.getElementById('site-admin-modal').style.display = 'flex';
+      setTimeout(() => document.getElementById('sa-pass').focus(), 150);
+    }
+    function saClose() { document.getElementById('site-admin-modal').style.display = 'none'; }
+    async function saLogin() {
+      if (saBusy) return;
+      if (Date.now() < saLock) { saMsg('Слишком много попыток. Подождите ' + Math.ceil((saLock - Date.now()) / 1000) + ' сек.'); return; }
+      const li = document.getElementById('sa-login'), pi = document.getElementById('sa-pass');
+      const login = (li.value || '').trim(), pass = pi.value;
+      if (!login || !pass) { saMsg('Введите логин и пароль'); return; }
+      saBusy = true;
+      try {
+        if (login === SA_LOGIN && await saVerify(pass)) {
+          saFails = 0; saLock = 0; saMsg('');
+          try { localStorage.setItem('bunker_site_admin', '1'); } catch (e) {}
+          saClose();
+          location.href = SA_ADMIN_URL;
+          return;
+        }
+        saFails++; pi.value = '';
+        if (saFails >= 5) { saFails = 0; saLock = Date.now() + 30000; saMsg('Слишком много попыток. Подождите 30 секунд.'); return; }
+        saMsg('Неверный логин или пароль (' + saFails + '/5)');
+        li.focus();
+      } finally { saBusy = false; }
+    }
+    document.getElementById('site-admin-btn').addEventListener('click', saOpen);
+    document.getElementById('sa-ok').addEventListener('click', saLogin);
+    document.getElementById('sa-cancel').addEventListener('click', saClose);
+    document.getElementById('sa-pass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); saLogin(); } });
+    saShow();
+  </script>
+</body>
+</html>
