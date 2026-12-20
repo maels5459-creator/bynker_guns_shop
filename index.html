@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230a0a0a'/%3E%3Ctext x='32' y='45' font-size='38' text-anchor='middle' fill='%23fbbf24' font-family='Arial' font-weight='bold'%3E%D0%91%3C/text%3E%3C/svg%3E">
 <title>БУНКЕР</title>
 <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
@@ -721,8 +722,14 @@
     function deleteFeed(id) { if (confirm("Удалить из ленты?")) { if (window.deleteFeedFromDB) window.deleteFeedFromDB(id); } }
     function reviewDate(rev) { return rev.date || (rev.timestamp ? new Date(rev.timestamp).toLocaleDateString('ru-RU') : ''); }
     window.renderReviews = function() {
-      const marquee = document.createElement('div'); const fullList = document.getElementById('reviews-list-page');
-      if (State.reviews.length === 0) { marquee.innerHTML = '<div class="review-bubble"><div class="review-text">Пока нет отзывов</div></div>'; fullList.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Пока нет отзывов</div>'; return; }
+      const marquee = document.getElementById('reviews-track');
+      const fullList = document.getElementById('reviews-list-page');
+      if (!fullList) return;
+      if (!State.reviews || State.reviews.length === 0) {
+        if (marquee) marquee.innerHTML = '<div class="review-bubble"><div class="review-text">Пока нет отзывов</div></div>';
+        fullList.innerHTML = '<div style="text-align:center; padding:20px; color:#888;">Пока нет отзывов</div>';
+        return;
+      }
       
       let marqueeHTML = "";
       State.reviews.forEach(rev => {
@@ -733,7 +740,7 @@
         marqueeHTML += `<div class="review-bubble"><div class="review-head"><span class="nm">${esc(rev.name)}</span><span class="review-date-top">${reviewDate(rev)}</span></div><div class="review-stars">${'★'.repeat(rev.stars)}</div><div class="review-text">${esc(rev.text)}</div>${thumb}</div>`;
       });
       const nRev = State.reviews.length, kRep = Math.max(1, Math.ceil(5 / nRev)); const baseHTML = marqueeHTML.repeat(kRep);
-      marquee.innerHTML = baseHTML + baseHTML; marquee.style.animationDuration = Math.max(20, nRev * kRep * 4) + 's';
+      if (marquee) { marquee.innerHTML = baseHTML + baseHTML; marquee.style.animationDuration = Math.max(20, nRev * kRep * 4) + 's'; }
       
       let listHTML = "";
       State.reviews.forEach(rev => {
@@ -1283,7 +1290,11 @@
     const SA_LOGIN = 'Bynker_4004';
     const SA_FB_KEY = 'AIzaSyAvBQLQKbfj2xXou5AQnQlDBLu9kIjVe1s';
     const SA_EMAIL = 'bynker4004@shop-bynker.web.app';
-    let saFails = 0, saLock = 0, saBusy = false;
+    let saBusy = false;
+    const SA_MAX = 4, SA_LOCK_MS = 10 * 60 * 1000;
+    function saAttGet() { try { const o = JSON.parse(localStorage.getItem('bunker_site_attempts') || 'null'); return (o && typeof o === 'object') ? { f: o.f || 0, u: o.u || 0 } : { f: 0, u: 0 }; } catch (e) { return { f: 0, u: 0 }; } }
+    function saAttSet(o) { try { localStorage.setItem('bunker_site_attempts', JSON.stringify(o)); } catch (e) {} }
+    function saAttClear() { try { localStorage.removeItem('bunker_site_attempts'); } catch (e) {} }
     function saAuth() { try { return localStorage.getItem('bunker_site_admin') === '1'; } catch (e) { return false; } }
     function saShow() { const b = document.getElementById('site-admin-btn'); if (b) b.style.display = saAuth() ? 'flex' : 'none'; }
     async function saVerify(p) {
@@ -1313,7 +1324,9 @@
     function saClose() { document.getElementById('site-admin-modal').style.display = 'none'; }
     async function saLogin() {
       if (saBusy) return;
-      if (Date.now() < saLock) { saMsg('Слишком много попыток. Подождите ' + Math.ceil((saLock - Date.now()) / 1000) + ' сек.'); return; }
+      let att = saAttGet();
+      if (att.u && Date.now() < att.u) { saMsg('Слишком много попыток. Вход заблокирован. Осталось: ' + Math.ceil((att.u - Date.now()) / 1000) + ' сек.'); return; }
+      if (att.u && Date.now() >= att.u) { att = { f: 0, u: 0 }; saAttSet(att); }
       const li = document.getElementById('sa-login'), pi = document.getElementById('sa-pass');
       const login = (li.value || '').trim(), pass = pi.value;
       if (!login || !pass) { saMsg('Введите логин и пароль'); return; }
@@ -1325,16 +1338,17 @@
           catch (e) { err = (e && e.message) || 'Ошибка входа'; }
         }
         if (ok) {
-          saFails = 0; saLock = 0; saMsg('');
+          saAttClear(); saMsg('');
           try { localStorage.setItem('bunker_site_admin', '1'); } catch (e) {}
           saClose();
           location.href = SA_ADMIN_URL;
           return;
         }
         if (err) { saMsg('⚠️ ' + err); return; }
-        saFails++; pi.value = '';
-        if (saFails >= 5) { saFails = 0; saLock = Date.now() + 30000; saMsg('Слишком много попыток. Подождите 30 секунд.'); return; }
-        saMsg('Неверный логин или пароль (' + saFails + '/5)');
+        att = saAttGet(); att.f = (att.f || 0) + 1; pi.value = '';
+        if (att.f >= SA_MAX) { att.u = Date.now() + SA_LOCK_MS; saAttSet(att); saMsg('Неверный логин или пароль. Вход заблокирован на 10 минут.'); return; }
+        saAttSet(att);
+        saMsg('Неверный логин или пароль (' + att.f + '/' + SA_MAX + ')');
         li.focus();
       } finally { saBusy = false; }
     }
